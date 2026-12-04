@@ -17,7 +17,7 @@
             ]
 
             static func close(_ a: Map, _ b: Map) -> Bool {
-                (0..<2).allSatisfy { row in (0..<3).allSatisfy { column in abs(a[row, column] - b[row, column]) < 1e-12 } }
+                (0..<2).allSatisfy { row in (0..<3).allSatisfy { column in abs(a.rows[row][column] - b.rows[row][column]) < 1e-12 } }
             }
 
             @Test func `At zero the mix is the map and at one the other`() {

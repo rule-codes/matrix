@@ -21,7 +21,7 @@ extension `Matrix Tests` {
         }
 
         static func distance(_ a: Map, _ b: Map) -> Double {
-            (0..<16).map { abs(a[$0 / 4, $0 % 4] - b[$0 / 4, $0 % 4]) }.max() ?? 0
+            (0..<16).map { abs(a.rows[$0 / 4][$0 % 4] - b.rows[$0 / 4][$0 % 4]) }.max() ?? 0
         }
 
         @Test func `Taking a rigid matrix apart and putting it back gives the matrix exactly`() throws {
@@ -112,7 +112,7 @@ extension `Matrix Tests` {
                 let end = try #require(Rigid(rotation: Self.turn(Double.pi / 2), translation: Vector(x: 2, y: 4, z: 6), within: 1e-12))
                 let middle = start.interpolated(to: end, at: 0.5)
                 let eighth = Self.turn(Double.pi / 4)
-                #expect((0..<9).allSatisfy { abs(middle.rotation[$0 / 3, $0 % 3] - eighth[$0 / 3, $0 % 3]) <= 1e-15 })
+                #expect((0..<9).allSatisfy { abs(middle.rotation.rows[$0 / 3][$0 % 3] - eighth.rows[$0 / 3][$0 % 3]) <= 1e-15 })
                 #expect(middle.translation == Vector(x: 1, y: 2, z: 3))
                 #expect(middle.rotation.isRotation(within: 1e-15))
             }

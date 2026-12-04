@@ -1,3 +1,4 @@
+public import Ordinal
 public import Vector
 
 public struct Matrix<let Rows: Int, let Columns: Int, Scalar> {
@@ -17,7 +18,7 @@ extension Matrix where Scalar: Numeric {
         Vector<Rows, Scalar>(
             InlineArray { row in
                 var result: Scalar = .zero
-                (0..<Columns).forEach { column in result += self[row, column] * vector[column] }
+                (0..<Columns).forEach { column in result += rows[row][column] * vector.components[column] }
                 return result
             }
         )
@@ -31,7 +32,7 @@ extension Matrix where Scalar: Numeric {
             rows: InlineArray { row in
                 InlineArray { column in
                     var result: Scalar = .zero
-                    (0..<Columns).forEach { inner in result += self[row, inner] * other[inner, column] }
+                    (0..<Columns).forEach { inner in result += rows[row][inner] * other.rows[inner][column] }
                     return result
                 }
             }
@@ -48,8 +49,9 @@ extension Matrix {
 
 extension Matrix {
 
+    /// The entry at a row and a column, each a position counted from zero. A position outside the matrix traps.
     @inlinable
-    public subscript(row: Int, column: Int) -> Scalar {
+    public subscript(row: Ordinal, column: Ordinal) -> Scalar {
         get { rows[row][column] }
         set { rows[row][column] = newValue }
     }
@@ -58,7 +60,7 @@ extension Matrix {
     public var transposed: Matrix<Columns, Rows, Scalar> {
         Matrix<Columns, Rows, Scalar>(
             rows: InlineArray { column in
-                InlineArray { row in self[row, column] }
+                InlineArray { row in rows[row][column] }
             }
         )
     }
@@ -69,21 +71,20 @@ extension Matrix: Swift::AdditiveArithmetic where Scalar: Swift::AdditiveArithme
     public static var zero: Self { Self(repeating: .zero) }
     @inlinable
     public static func + (lhs: Self, rhs: Self) -> Self {
-        Self(rows: InlineArray { row in InlineArray { column in lhs[row, column] + rhs[row, column] } })
+        Self(rows: InlineArray { row in InlineArray { column in lhs.rows[row][column] + rhs.rows[row][column] } })
     }
     @inlinable
     public static func - (lhs: Self, rhs: Self) -> Self {
-        Self(rows: InlineArray { row in InlineArray { column in lhs[row, column] - rhs[row, column] } })
+        Self(rows: InlineArray { row in InlineArray { column in lhs.rows[row][column] - rhs.rows[row][column] } })
     }
 }
 
 extension Matrix: Swift::Equatable where Scalar: Swift::Equatable {
     @inlinable
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        for row in 0..<Rows {
-            for column in 0..<Columns where lhs[row, column] != rhs[row, column] { return false }
+        (0..<Rows).allSatisfy { row in
+            (0..<Columns).allSatisfy { column in lhs.rows[row][column] == rhs.rows[row][column] }
         }
-        return true
     }
 }
 
@@ -91,7 +92,7 @@ extension Matrix: Swift::Hashable where Scalar: Swift::Hashable {
     @inlinable
     public func hash(into hasher: inout Hasher) {
         (0..<Rows).forEach { row in
-            (0..<Columns).forEach { column in hasher.combine(self[row, column]) }
+            (0..<Columns).forEach { column in hasher.combine(rows[row][column]) }
         }
     }
 }

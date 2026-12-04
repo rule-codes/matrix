@@ -5,10 +5,7 @@ let package = Package(
     name: "matrix",
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
     products: [
-        .library(name: "Matrix", targets: ["Matrix"]),
-
-        .library(name: "Matrix Foundation Integration", targets: ["Matrix Foundation Integration"]),
-        .library(name: "Matrix Test Support", targets: ["Matrix Test Support"]),
+        .library(name: "Matrix", targets: ["Matrix"])
     ],
     traits: [
         .trait(name: "Projection", description: "Projection integration"),
@@ -19,6 +16,7 @@ let package = Package(
         .trait(name: "Trigonometry", description: "Circular trigonometry for rotation matrices"),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/projection", branch: "main"),
         .package(url: "https://github.com/rule-codes/quaternion", branch: "main"),
         .package(url: "https://github.com/rule-codes/rotation", branch: "main"),
@@ -31,6 +29,7 @@ let package = Package(
         .target(
             name: "Matrix",
             dependencies: [
+                .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Projection", package: "projection"),
                 .product(name: "Quaternion", package: "quaternion"),
                 .product(name: "Rotation", package: "rotation"),
@@ -45,32 +44,11 @@ let package = Package(
             ],
             path: "Sources/Matrix"
         ),
-        .target(
-            name: "Matrix Foundation Integration",
-            dependencies: [
-                .target(
-                    name: "Matrix"
-                )
-            ],
-            path: "Sources/Matrix Foundation Integration"
-        ),
-        .target(
-            name: "Matrix Test Support",
-            dependencies: [
-                .target(
-                    name: "Matrix"
-                )
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Matrix Tests",
             dependencies: [
                 .target(
                     name: "Matrix"
-                ),
-                .target(
-                    name: "Matrix Test Support"
                 ),
                 .product(name: "Projection", package: "projection"),
                 .product(name: "Quaternion", package: "quaternion"),

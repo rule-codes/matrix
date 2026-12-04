@@ -25,7 +25,7 @@
                 #expect(Matrix(Rotation<1, Double>.identity)[0, 0] == 1)
                 let identity = Matrix(Rotation<3, Double>.identity)
                 (0..<3).forEach { row in
-                    (0..<3).forEach { column in #expect(identity[row, column] == (row == column ? 1 : 0)) }
+                    (0..<3).forEach { column in #expect(identity.rows[row][column] == (row == column ? 1 : 0)) }
                 }
             }
 
@@ -53,7 +53,7 @@
                 let expected = Matrix(yz).multiplied(by: Matrix(xy))
                 let actual = Matrix(xy.followed(by: yz))
                 (0..<3).forEach { row in
-                    (0..<3).forEach { column in #expect(abs(expected[row, column] - actual[row, column]) < 1e-12) }
+                    (0..<3).forEach { column in #expect(abs(expected.rows[row][column] - actual.rows[row][column]) < 1e-12) }
                 }
             }
 
@@ -64,10 +64,10 @@
                 let matrix = Matrix(rotation)
                 let vector = Vector<4, Double>([2, -3, 4, 5])
                 let restored = Matrix(rotation.inverse).applied(to: matrix.applied(to: vector))
-                (0..<4).forEach { index in #expect(abs(restored[index] - vector[index]) < 1e-12) }
+                (0..<4).forEach { index in #expect(abs(restored.components[index] - vector.components[index]) < 1e-12) }
                 let product = matrix.transposed.multiplied(by: matrix)
                 (0..<4).forEach { row in
-                    (0..<4).forEach { column in #expect(abs(product[row, column] - (row == column ? 1 : 0)) < 1e-12) }
+                    (0..<4).forEach { column in #expect(abs(product.rows[row][column] - (row == column ? 1 : 0)) < 1e-12) }
                 }
             }
 

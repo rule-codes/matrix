@@ -12,7 +12,7 @@
                 let matrix = Matrix(scale)
                 #expect(matrix.applied(to: Vector(x: 4, y: 5, z: 6)) == Vector(x: 8, y: -15, z: 0))
                 (0..<3).forEach { row in
-                    (0..<3).forEach { column in #expect(matrix[row, column] == (row == column ? scale[row] : 0)) }
+                    (0..<3).forEach { column in #expect(matrix.rows[row][column] == (row == column ? scale.factors[row] : 0)) }
                 }
                 #expect(scale.matrix == matrix)
             }

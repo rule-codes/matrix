@@ -29,13 +29,13 @@ extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
         func minor(_ row: Int, _ column: Int) -> Scalar {
             let rows = (0..<3).filter { $0 != row }
             let columns = (0..<3).filter { $0 != column }
-            return self[rows[0], columns[0]] * self[rows[1], columns[1]] - self[rows[0], columns[1]] * self[rows[1], columns[0]]
+            return self.rows[rows[0]][columns[0]] * self.rows[rows[1]][columns[1]] - self.rows[rows[0]][columns[1]] * self.rows[rows[1]][columns[0]]
         }
         var result = Self(repeating: .zero)
         (0..<3).forEach { row in
             (0..<3).forEach { column in
                 let cofactor = minor(column, row)
-                result[row, column] = ((row + column) % 2 == 0 ? cofactor : -cofactor) / determinant
+                result.rows[row][column] = ((row + column) % 2 == 0 ? cofactor : -cofactor) / determinant
             }
         }
         return result
@@ -50,7 +50,7 @@ extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
         let product = multiplied(by: transposed)
         let orthonormal = (0..<9).allSatisfy { index in
             let (row, column) = (index / 3, index % 3)
-            return abs(product[row, column] - (row == column ? 1 : 0)) <= tolerance
+            return abs(product.rows[row][column] - (row == column ? 1 : 0)) <= tolerance
         }
         return orthonormal && determinant > 0
     }

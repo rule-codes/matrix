@@ -35,7 +35,7 @@
                     let matrix = Matrix(projection)
                     let rows = projection.coefficients
                     (0..<4).forEach { row in
-                        (0..<4).forEach { column in #expect(matrix[row, column] == rows[row][column]) }
+                        (0..<4).forEach { column in #expect(matrix.rows[row][column] == rows[row][column]) }
                     }
                     #expect(projection.matrix == matrix)
                 }
@@ -53,7 +53,7 @@
             @Test func `Perspective matrices end in the row that copies negated depth and orthographic ones in the affine row`() throws {
                 for projection in try projections() {
                     let matrix = projection.matrix
-                    let last = (0..<4).map { matrix[3, $0] }
+                    let last = (0..<4).map { matrix.rows[3][$0] }
                     #expect(last == (projection.kind == .perspective ? [0, 0, -1, 0] : [0, 0, 0, 1]))
                 }
             }
@@ -61,7 +61,7 @@
             @Test func `A projection composes with a transform by an ordinary product`() throws {
                 let projection = try projections()[0]
                 var view = Matrix<4, 4, Double>(repeating: 0)
-                (0..<4).forEach { view[$0, $0] = 1 }
+                (0..<4).forEach { view.rows[$0][$0] = 1 }
                 view[0, 3] = 2
                 view[2, 3] = -10
                 let combined = projection.matrix.multiplied(by: view)
