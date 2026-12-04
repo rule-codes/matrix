@@ -68,7 +68,7 @@
                 let world = Vector<4, Double>([1, 1, 1, 1])
                 let clip = combined.applied(to: world)
                 let expected = projection.clip(Point(x: 3, y: 1, z: -9))
-                (0..<4).forEach { #expect(abs(clip[$0] - expected[$0]) < 1e-12) }
+                (0..<4).forEach { #expect(abs(clip.components[$0] - expected.components[$0]) < 1e-12) }
             }
         }
     }

@@ -22,7 +22,7 @@ extension Matrix where Rows == 4, Columns == 4, Scalar: FloatingPoint {
         /// `tolerance`, `isRotation(within:)`, and the translation is finite.
         @inlinable
         public init?(rotation: Matrix<3, 3, Scalar>, translation: Vector<3, Scalar>, within tolerance: Scalar) {
-            guard rotation.isRotation(within: tolerance), (0..<3).allSatisfy({ translation[$0].isFinite }) else { return nil }
+            guard rotation.isRotation(within: tolerance), (0..<3).allSatisfy({ translation.components[$0].isFinite }) else { return nil }
             self.init(unchecked: rotation, translation: translation)
         }
 

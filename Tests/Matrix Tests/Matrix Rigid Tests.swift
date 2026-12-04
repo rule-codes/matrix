@@ -34,7 +34,7 @@ extension `Matrix Tests` {
                 let point = Vector<3, Double>(x: 0.25, y: -3, z: 5)
                 let moved = map.applied(to: Vector([point[0], point[1], point[2], 1]))
                 let applied = rigid.applied(to: point)
-                #expect((0..<3).allSatisfy { abs(applied[$0] - moved[$0]) <= 1e-12 })
+                #expect((0..<3).allSatisfy { abs(applied.components[$0] - moved.components[$0]) <= 1e-12 })
             }
         }
 
