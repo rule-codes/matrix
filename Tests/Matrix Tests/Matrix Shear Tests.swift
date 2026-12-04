@@ -32,7 +32,7 @@
         @Suite struct `Shear matrix boundaries` {
             @Test(arguments: [0.0, -2.0, 0.5, Double.greatestFiniteMagnitude])
             func `Every ordered axis pair maps the source basis to the target`(factor: Double) throws {
-                for target in 0..<4 {
+                try (0..<4).forEach { target in
                     for source in 0..<4 where source != target {
                         let shear = try Shear<4, Double>(target: Axis(target), source: Axis(source), factor: Scale(factor))
                         let matrix = Matrix(shear)
