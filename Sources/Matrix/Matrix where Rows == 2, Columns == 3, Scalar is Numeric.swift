@@ -51,9 +51,9 @@ extension Matrix where Rows == 2, Columns == 3, Scalar: Numeric {
         Vector(
             InlineArray { row in
                 var result: Scalar = .zero
-                result += self[row, 0] * point[0]
-                result += self[row, 1] * point[1]
-                result += self[row, 2]
+                result += rows[row][0] * point[0]
+                result += rows[row][1] * point[1]
+                result += rows[row][2]
                 return result
             }
         )

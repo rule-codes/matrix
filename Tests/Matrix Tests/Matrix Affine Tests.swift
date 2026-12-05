@@ -28,7 +28,7 @@ extension `Matrix Tests` {
             let full = left.multiplied(by: right)
             let product = Self.turn.multiplied(by: Self.stretch)
             (0..<2).forEach { row in
-                (0..<3).forEach { column in #expect(product[row, column] == full[row, column]) }
+                (0..<3).forEach { column in #expect(product.rows[row][column] == full.rows[row][column]) }
             }
         }
 
@@ -139,7 +139,7 @@ extension `Matrix Tests` {
         static let quadrilateral: InlineArray<4, Point> = [Point([0.1, -0.2]), Point([2.3, 0.4]), Point([1.9, 1.6]), Point([-0.3, 1.1])]
 
         static func near(_ a: Map, _ b: Map, within tolerance: Double = 1e-12) -> Bool {
-            (0..<2).allSatisfy { row in (0..<3).allSatisfy { column in abs(a[row, column] - b[row, column]) <= tolerance } }
+            (0..<2).allSatisfy { row in (0..<3).allSatisfy { column in abs(a.rows[row][column] - b.rows[row][column]) <= tolerance } }
         }
 
         static func residual(_ map: Map, _ sources: InlineArray<4, Point>, _ targets: InlineArray<4, Point>) -> Double {
@@ -174,7 +174,7 @@ extension `Matrix Tests` {
                 (0..<3).forEach { column in
                     for step in [1e-3, -1e-3, 0.1, -0.1] {
                         var nudged = fit
-                        nudged[row, column] += step
+                        nudged.rows[row][column] += step
                         #expect(Self.residual(nudged, Self.square, Self.quadrilateral) > best)
                     }
                 }
@@ -189,11 +189,11 @@ extension `Matrix Tests` {
                 let miss = fit.applied(to: Self.square[index]) - Self.quadrilateral[index]
                 total += miss
                 (0..<2).forEach { row in
-                    (0..<2).forEach { column in weighted[row, column] += miss[Ordinal(UInt(row))] * Self.square[index][Ordinal(UInt(column))] }
+                    (0..<2).forEach { column in weighted.rows[row][column] += miss.components[row] * Self.square[index].components[column] }
                 }
             }
             #expect(abs(total[0]) < 1e-12 && abs(total[1]) < 1e-12)
-            (0..<2).forEach { row in (0..<2).forEach { column in #expect(abs(weighted[row, column]) < 1e-12) } }
+            (0..<2).forEach { row in (0..<2).forEach { column in #expect(abs(weighted.rows[row][column]) < 1e-12) } }
         }
 
         @Test func `Translating the targets translates the fit, and translating the sources precedes it`() throws {

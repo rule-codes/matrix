@@ -13,7 +13,7 @@
                 (0..<3).forEach { row in
                     (0..<3).forEach { column in
                         let expected = row == column ? 1.0 : (row == 0 && column == 2 ? 2.0 : 0.0)
-                        #expect(matrix[row, column] == expected)
+                        #expect(matrix.rows[row][column] == expected)
                     }
                 }
                 #expect(shear.matrix == matrix)
@@ -32,8 +32,8 @@
         @Suite struct `Shear matrix boundaries` {
             @Test(arguments: [0.0, -2.0, 0.5, Double.greatestFiniteMagnitude])
             func `Every ordered axis pair maps the source basis to the target`(factor: Double) throws {
-                for target in 0..<4 {
-                    for source in 0..<4 where source != target {
+                try (0..<4).forEach { target in
+                    try (0..<4).filter { $0 != target }.forEach { source in
                         let shear = try Shear<4, Double>(target: Axis.init(Ordinal(UInt(bitPattern: target))), source: Axis.init(Ordinal(UInt(bitPattern: source))), factor: Scale(factor))
                         let matrix = Matrix(shear)
                         (0..<4).forEach { basis in
@@ -41,7 +41,7 @@
                             let moved = matrix.applied(to: unit)
                             (0..<4).forEach { coordinate in
                                 let expected = coordinate == basis ? 1.0 : (basis == source && coordinate == target ? factor : 0.0)
-                                #expect(moved[Ordinal(UInt(coordinate))] == expected)
+                                #expect(moved.components[coordinate] == expected)
                             }
                         }
                     }

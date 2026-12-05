@@ -26,7 +26,7 @@
             let stretch = Matrix<2, 2, Scalar>(
                 rows: InlineArray { row in
                     InlineArray { column in
-                        stretches.0[row, column] + (stretches.1[row, column] - stretches.0[row, column]) * share
+                        stretches.0.rows[row][column] + (stretches.1.rows[row][column] - stretches.0.rows[row][column]) * share
                     }
                 }
             )

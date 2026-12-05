@@ -15,7 +15,7 @@ extension Matrix where Rows == 4, Columns == 4, Scalar: Numeric {
     /// The upper left 3 × 3: the linear part of a map of space, which moves directions.
     @inlinable
     public var linear: Matrix<3, 3, Scalar> {
-        Matrix<3, 3, Scalar>(rows: InlineArray { row in InlineArray { column in self[row, column] } })
+        Matrix<3, 3, Scalar>(rows: InlineArray { row in InlineArray { column in rows[row][column] } })
     }
 
     /// The first three entries of the last column: where a map of space takes the origin.

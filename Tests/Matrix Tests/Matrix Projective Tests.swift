@@ -14,10 +14,10 @@ extension `Matrix Tests` {
 
         @Test func `The fit takes each corner onto its target`() throws {
             let map = try Map(fitting: Self.square, onto: Self.card)
-            for index in 0..<4 { #expect(Self.near(map.projected(Self.square[index]), Self.card[index])) }
+            (0..<4).forEach { index in #expect(Self.near(map.projected(Self.square[index]), Self.card[index])) }
             let wide: InlineArray<4, Vector<2, Double>> = [Vector([0, 0]), Vector([640, 0]), Vector([640, 360]), Vector([0, 360])]
             let other = try Map(fitting: wide, onto: Self.card)
-            for index in 0..<4 { #expect(Self.near(other.projected(wide[index]), Self.card[index])) }
+            (0..<4).forEach { index in #expect(Self.near(other.projected(wide[index]), Self.card[index])) }
         }
 
         @Test func `The fit keeps straight lines straight and is not affine for a trapezoid`() throws {

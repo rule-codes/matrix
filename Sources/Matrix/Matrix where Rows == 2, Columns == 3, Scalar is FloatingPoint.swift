@@ -45,8 +45,8 @@ extension Matrix where Rows == 2, Columns == 3, Scalar: FloatingPoint {
             let target = targets[index] - image
             (0..<2).forEach { row in
                 (0..<2).forEach { column in
-                    scatter[row, column] += source[Ordinal(UInt(row))] * source[Ordinal(UInt(column))]
-                    covariance[row, column] += target[Ordinal(UInt(row))] * source[Ordinal(UInt(column))]
+                    scatter.rows[row][column] += source.components[row] * source.components[column]
+                    covariance.rows[row][column] += target.components[row] * source.components[column]
                 }
             }
         }

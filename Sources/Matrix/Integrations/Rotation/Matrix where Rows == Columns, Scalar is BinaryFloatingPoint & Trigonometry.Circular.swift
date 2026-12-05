@@ -7,7 +7,7 @@
         @inlinable
         public init(_ rotation: Rotation<Rows, Scalar>) {
             self.init(repeating: 0)
-            (0..<Rows).forEach { index in self[index, index] = 1 }
+            (0..<Rows).forEach { index in rows[index][index] = 1 }
             for plane in rotation.planes {
                 let first = plane.first.underlying
                 let second = plane.second.underlying
@@ -15,17 +15,12 @@
                 let cosine = Scalar.cos(plane.angle.underlying)
 
                 (0..<Columns).forEach { column in
-                    let a = self[first, column]
-                    let b = self[second, column]
-                    self[first, column] = cosine * a - sine * b
-                    self[second, column] = sine * a + cosine * b
+                    let a = rows[first][column]
+                    let b = rows[second][column]
+                    rows[first][column] = cosine * a - sine * b
+                    rows[second][column] = sine * a + cosine * b
                 }
             }
         }
-    }
-
-    extension Rotation where Scalar: Trigonometry.Circular {
-        @inlinable
-        public var matrix: Matrix<N, N, Scalar> { Matrix(self) }
     }
 #endif

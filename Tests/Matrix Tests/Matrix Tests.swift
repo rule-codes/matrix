@@ -39,3 +39,17 @@ extension `Matrix Tests` {
         }
     }
 }
+
+extension `Matrix Tests` {
+    @Suite struct `An entry is read and written at a row and a column position` {
+        @Test func `A literal and an ordinal position name the same entry as the storage`() {
+            var matrix = Matrix<2, 3, Int>(rows: [[1, 2, 3], [4, 5, 6]])
+            let row: Ordinal = 1
+            let column = Ordinal(UInt(2))
+            #expect(matrix[1, 2] == 6)
+            #expect(matrix[row, column] == matrix.rows[1][2])
+            matrix[row, .zero] = 40
+            #expect(matrix.rows[1][0] == 40)
+        }
+    }
+}

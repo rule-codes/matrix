@@ -16,7 +16,7 @@
 
         /// The largest difference between entries.
         static func distance(_ a: Matrix<3, 3, Double>, _ b: Matrix<3, 3, Double>) -> Double {
-            [0, 1, 2].flatMap { row in [0, 1, 2].map { column in abs(a[row, column] - b[row, column]) } }.max() ?? 0
+            [0, 1, 2].flatMap { row in [0, 1, 2].map { column in abs(a.rows[row][column] - b.rows[row][column]) } }.max() ?? 0
         }
 
         /// The largest difference between parts, up to sign.

@@ -34,12 +34,12 @@ extension `Matrix Tests` {
                 #expect(lifted[1] > 0)
                 #expect(abs(lifted[0]) < 1e-12)
                 let turn = Matrix<3, 3, Double>(
-                    rows: InlineArray { row in InlineArray { column in view[row, column] } }
+                    rows: InlineArray { row in InlineArray { column in view.rows[row][column] } }
                 )
                 let product = turn.multiplied(by: turn.transposed)
                 (0..<3).forEach { row in
                     (0..<3).forEach { column in
-                        #expect(abs(product[row, column] - (row == column ? 1 : 0)) < 1e-12)
+                        #expect(abs(product.rows[row][column] - (row == column ? 1 : 0)) < 1e-12)
                     }
                 }
             }
