@@ -34,14 +34,14 @@
             func `Every ordered axis pair maps the source basis to the target`(factor: Double) throws {
                 for target in 0..<4 {
                     for source in 0..<4 where source != target {
-                        let shear = try Shear<4, Double>(target: Axis(target), source: Axis(source), factor: Scale(factor))
+                        let shear = try Shear<4, Double>(target: Axis.init(Ordinal(UInt(bitPattern: target))), source: Axis.init(Ordinal(UInt(bitPattern: source))), factor: Scale(factor))
                         let matrix = Matrix(shear)
                         (0..<4).forEach { basis in
                             let unit = Vector<4, Double>(InlineArray { $0 == basis ? 1 : 0 })
                             let moved = matrix.applied(to: unit)
                             (0..<4).forEach { coordinate in
                                 let expected = coordinate == basis ? 1.0 : (basis == source && coordinate == target ? factor : 0.0)
-                                #expect(moved[coordinate] == expected)
+                                #expect(moved[Ordinal(UInt(coordinate))] == expected)
                             }
                         }
                     }

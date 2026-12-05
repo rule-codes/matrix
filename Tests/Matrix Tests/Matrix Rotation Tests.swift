@@ -31,7 +31,7 @@
 
             @Test(arguments: [0.0, Double.pi / 2, -Double.pi / 2, Double.pi, Double.pi * 2])
             func `Positive angles map the first basis vector toward the second`(angle: Double) throws {
-                let plane = try Rotation<2, Double>.Plane(first: .primary, second: .secondary, angle: Radian(_unchecked: angle))
+                let plane = try Rotation<2, Double>.Plane(first: .primary, second: .secondary, angle: Angle.Radian.Value(_unchecked: angle))
                 let rotation = Rotation(plane)
                 let matrix = Matrix(rotation)
                 let moved = matrix.applied(to: Vector(x: 1.0, y: 0.0))
@@ -42,8 +42,8 @@
             }
 
             @Test func `Different planes compose in the documented noncommuting order`() throws {
-                let xy = Rotation(try Rotation<3, Double>.Plane(first: .primary, second: .secondary, angle: Radian(_unchecked: .pi / 2)))
-                let yz = Rotation(try Rotation<3, Double>.Plane(first: .secondary, second: .tertiary, angle: Radian(_unchecked: .pi / 2)))
+                let xy = Rotation(try Rotation<3, Double>.Plane(first: .primary, second: .secondary, angle: Angle.Radian.Value(_unchecked: .pi / 2)))
+                let yz = Rotation(try Rotation<3, Double>.Plane(first: .secondary, second: .tertiary, angle: Angle.Radian.Value(_unchecked: .pi / 2)))
                 let unit = Vector(x: 1.0, y: 0.0, z: 0.0)
                 let forward = Matrix(xy.followed(by: yz)).applied(to: unit)
                 let backward = Matrix(yz.followed(by: xy)).applied(to: unit)
@@ -58,13 +58,13 @@
             }
 
             @Test func `Inverse restores vectors and orthonormality across arbitrary ordered axes`() throws {
-                let first = try Rotation<4, Double>.Plane(first: Axis(3), second: Axis(0), angle: Radian(_unchecked: 0.71))
-                let second = try Rotation<4, Double>.Plane(first: Axis(1), second: Axis(3), angle: Radian(_unchecked: -1.12))
+                let first = try Rotation<4, Double>.Plane(first: Axis(3), second: Axis(0), angle: Angle.Radian.Value(_unchecked: 0.71))
+                let second = try Rotation<4, Double>.Plane(first: Axis(1), second: Axis(3), angle: Angle.Radian.Value(_unchecked: -1.12))
                 let rotation = Rotation(planes: [first, second, first])
                 let matrix = Matrix(rotation)
                 let vector = Vector<4, Double>([2, -3, 4, 5])
                 let restored = Matrix(rotation.inverse).applied(to: matrix.applied(to: vector))
-                (0..<4).forEach { index in #expect(abs(restored[index] - vector[index]) < 1e-12) }
+                (0..<4).forEach { index in #expect(abs(restored[Ordinal(UInt(index))] - vector[Ordinal(UInt(index))]) < 1e-12) }
                 let product = matrix.transposed.multiplied(by: matrix)
                 (0..<4).forEach { row in
                     (0..<4).forEach { column in #expect(abs(product[row, column] - (row == column ? 1 : 0)) < 1e-12) }
@@ -72,7 +72,7 @@
             }
 
             @Test func `Full turns retain parameter identity even when matrices approximate identity`() throws {
-                let rotation = Rotation(try Rotation<2, Double>.Plane(first: .primary, second: .secondary, angle: Radian(_unchecked: 2 * .pi)))
+                let rotation = Rotation(try Rotation<2, Double>.Plane(first: .primary, second: .secondary, angle: Angle.Radian.Value(_unchecked: 2 * .pi)))
                 #expect(rotation != .identity)
                 let matrix = Matrix(rotation)
                 #expect(abs(matrix[0, 0] - 1) < 1e-12)
@@ -83,7 +83,7 @@
     }
 
     @Test func `Degree based legacy call sites convert through the angle owner before matrix evaluation`() throws {
-        let angle = Radian(degrees: Degree<Double>(90))
+        let angle = Angle.Degree.Value<Double>(90).radians
         let rotation = Rotation(try Rotation<2, Double>.Plane(first: .primary, second: .secondary, angle: angle))
         let moved = Matrix(rotation).applied(to: Vector(x: 2.0, y: 3.0))
         #expect(abs(moved[0] + 3) < 1e-12)

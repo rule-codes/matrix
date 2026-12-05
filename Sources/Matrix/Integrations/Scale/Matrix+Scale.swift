@@ -6,7 +6,7 @@
         @inlinable
         public init(_ scale: Scale<Rows, Scalar>) {
             self.init(repeating: .zero)
-            (0..<Rows).forEach { index in self[index, index] = scale[index] }
+            (0..<Rows).forEach { index in self[index, index] = scale[Ordinal(UInt(index))] }
         }
     }
 

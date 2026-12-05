@@ -17,7 +17,7 @@ extension Matrix where Scalar: Numeric {
         Vector<Rows, Scalar>(
             InlineArray { row in
                 var result: Scalar = .zero
-                (0..<Columns).forEach { column in result += self[row, column] * vector[column] }
+                (0..<Columns).forEach { column in result += self[row, column] * vector[Ordinal(UInt(column))] }
                 return result
             }
         )

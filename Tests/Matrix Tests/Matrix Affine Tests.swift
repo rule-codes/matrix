@@ -189,7 +189,7 @@ extension `Matrix Tests` {
                 let miss = fit.applied(to: Self.square[index]) - Self.quadrilateral[index]
                 total += miss
                 (0..<2).forEach { row in
-                    (0..<2).forEach { column in weighted[row, column] += miss[row] * Self.square[index][column] }
+                    (0..<2).forEach { column in weighted[row, column] += miss[Ordinal(UInt(row))] * Self.square[index][Ordinal(UInt(column))] }
                 }
             }
             #expect(abs(total[0]) < 1e-12 && abs(total[1]) < 1e-12)
