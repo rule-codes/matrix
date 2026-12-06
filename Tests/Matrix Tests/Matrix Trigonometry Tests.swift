@@ -42,8 +42,8 @@
                 ]
                 for (plane, turn) in zip(planes, turns) {
                     let expected = Matrix<4, 4, Double>(linear: Matrix(Rotation(plane)))
-                    (0..<4).forEach { row in
-                        (0..<4).forEach { column in #expect(abs(turn.rows[row][column] - expected.rows[row][column]) < 1e-15) }
+                    for row in (0..<4) {
+                        for column in (0..<4) { #expect(abs(turn.rows[row][column] - expected.rows[row][column]) < 1e-15) }
                     }
                 }
                 #expect(Matrix<4, 4, Double>.rotation(aboutX: 0) == .identity)

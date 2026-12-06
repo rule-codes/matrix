@@ -10,8 +10,8 @@
             @Test func `Conversion preserves identity entries and the selected factor`() throws {
                 let shear = try Shear<3, Double>(target: .primary, source: .tertiary, factor: Scale(2))
                 let matrix = Matrix(shear)
-                (0..<3).forEach { row in
-                    (0..<3).forEach { column in
+                for row in (0..<3) {
+                    for column in (0..<3) {
                         let expected = row == column ? 1.0 : (row == 0 && column == 2 ? 2.0 : 0.0)
                         #expect(matrix.rows[row][column] == expected)
                     }
@@ -32,14 +32,14 @@
         @Suite struct `Shear matrix boundaries` {
             @Test(arguments: [0.0, -2.0, 0.5, Double.greatestFiniteMagnitude])
             func `Every ordered axis pair maps the source basis to the target`(factor: Double) throws {
-                try (0..<4).forEach { target in
+                for target in (0..<4) {
                     try (0..<4).filter { $0 != target }.forEach { source in
                         let shear = try Shear<4, Double>(target: Axis(Ordinal(UInt(bitPattern: target))), source: Axis(Ordinal(UInt(bitPattern: source))), factor: Scale(factor))
                         let matrix = Matrix(shear)
-                        (0..<4).forEach { basis in
+                        for basis in (0..<4) {
                             let unit = Vector<4, Double>(InlineArray { $0 == basis ? 1 : 0 })
                             let moved = matrix.applied(to: unit)
-                            (0..<4).forEach { coordinate in
+                            for coordinate in (0..<4) {
                                 let expected = coordinate == basis ? 1.0 : (basis == source && coordinate == target ? factor : 0.0)
                                 #expect(moved.components[coordinate] == expected)
                             }

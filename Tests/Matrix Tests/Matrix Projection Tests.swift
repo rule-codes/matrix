@@ -34,8 +34,8 @@
                 for projection in try projections() {
                     let matrix = Matrix(projection)
                     let rows = projection.coefficients
-                    (0..<4).forEach { row in
-                        (0..<4).forEach { column in #expect(matrix.rows[row][column] == rows[row][column]) }
+                    for row in (0..<4) {
+                        for column in (0..<4) { #expect(matrix.rows[row][column] == rows[row][column]) }
                     }
                     #expect(projection.matrix == matrix)
                 }
@@ -61,14 +61,14 @@
             @Test func `A projection composes with a transform by an ordinary product`() throws {
                 let projection = try projections()[0]
                 var view = Matrix<4, 4, Double>(repeating: 0)
-                (0..<4).forEach { view.rows[$0][$0] = 1 }
+                for element in (0..<4) { view.rows[element][element] = 1 }
                 view[0, 3] = 2
                 view[2, 3] = -10
                 let combined = projection.matrix.multiplied(by: view)
                 let world = Vector<4, Double>([1, 1, 1, 1])
                 let clip = combined.applied(to: world)
                 let expected = projection.clip(Point(x: 3, y: 1, z: -9))
-                (0..<4).forEach { #expect(abs(clip.components[$0] - expected.components[$0]) < 1e-12) }
+                for element in (0..<4) { #expect(abs(clip.components[element] - expected.components[element]) < 1e-12) }
             }
         }
     }

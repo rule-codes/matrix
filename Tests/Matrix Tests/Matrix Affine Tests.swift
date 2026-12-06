@@ -27,8 +27,8 @@ extension `Matrix Tests` {
             let right = Matrix<3, 3, Int>(rows: [[2, 3, 7], [0, -4, 1], [0, 0, 1]])
             let full = left.multiplied(by: right)
             let product = Self.turn.multiplied(by: Self.stretch)
-            (0..<2).forEach { row in
-                (0..<3).forEach { column in #expect(product.rows[row][column] == full.rows[row][column]) }
+            for row in (0..<2) {
+                for column in (0..<3) { #expect(product.rows[row][column] == full.rows[row][column]) }
             }
         }
 
@@ -170,8 +170,8 @@ extension `Matrix Tests` {
             let fit = try Map(fitting: Self.square, onto: Self.quadrilateral)
             let best = Self.residual(fit, Self.square, Self.quadrilateral)
             #expect(best > 0)
-            (0..<2).forEach { row in
-                (0..<3).forEach { column in
+            for row in (0..<2) {
+                for column in (0..<3) {
                     for step in [1e-3, -1e-3, 0.1, -0.1] {
                         var nudged = fit
                         nudged.rows[row][column] += step
@@ -185,15 +185,15 @@ extension `Matrix Tests` {
             let fit = try Map(fitting: Self.square, onto: Self.quadrilateral)
             var total: Point = .zero
             var weighted = Matrix<2, 2, Double>.zero
-            Self.square.indices.forEach { index in
+            for index in Self.square.indices {
                 let miss = fit.applied(to: Self.square[index]) - Self.quadrilateral[index]
                 total += miss
-                (0..<2).forEach { row in
-                    (0..<2).forEach { column in weighted.rows[row][column] += miss.components[row] * Self.square[index].components[column] }
+                for row in (0..<2) {
+                    for column in (0..<2) { weighted.rows[row][column] += miss.components[row] * Self.square[index].components[column] }
                 }
             }
             #expect(abs(total[0]) < 1e-12 && abs(total[1]) < 1e-12)
-            (0..<2).forEach { row in (0..<2).forEach { column in #expect(abs(weighted.rows[row][column]) < 1e-12) } }
+            for row in (0..<2) { for column in (0..<2) { #expect(abs(weighted.rows[row][column]) < 1e-12) } }
         }
 
         @Test func `Translating the targets translates the fit, and translating the sources precedes it`() throws {

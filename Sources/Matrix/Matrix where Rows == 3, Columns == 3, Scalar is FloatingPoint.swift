@@ -32,8 +32,8 @@ extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
             return self.rows[rows[0]][columns[0]] * self.rows[rows[1]][columns[1]] - self.rows[rows[0]][columns[1]] * self.rows[rows[1]][columns[0]]
         }
         var result = Self(repeating: .zero)
-        (0..<3).forEach { row in
-            (0..<3).forEach { column in
+        for row in (0..<3) {
+            for column in (0..<3) {
                 let cofactor = minor(column, row)
                 result.rows[row][column] = ((row + column) % 2 == 0 ? cofactor : -cofactor) / determinant
             }

@@ -37,8 +37,8 @@ extension `Matrix Tests` {
                     rows: InlineArray { row in InlineArray { column in view.rows[row][column] } }
                 )
                 let product = turn.multiplied(by: turn.transposed)
-                (0..<3).forEach { row in
-                    (0..<3).forEach { column in
+                for row in (0..<3) {
+                    for column in (0..<3) {
                         #expect(abs(product.rows[row][column] - (row == column ? 1 : 0)) < 1e-12)
                     }
                 }

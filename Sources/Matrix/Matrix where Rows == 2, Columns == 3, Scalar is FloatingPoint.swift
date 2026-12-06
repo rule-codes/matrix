@@ -31,7 +31,7 @@ extension Matrix where Rows == 2, Columns == 3, Scalar: FloatingPoint {
     ) throws(Error) {
         var origin: Vector<2, Scalar> = .zero
         var image: Vector<2, Scalar> = .zero
-        sources.indices.forEach { index in
+        for index in sources.indices {
             origin += sources[index]
             image += targets[index]
         }
@@ -40,11 +40,11 @@ extension Matrix where Rows == 2, Columns == 3, Scalar: FloatingPoint {
         image = Vector([image[0] / count, image[1] / count])
         var scatter: Matrix<2, 2, Scalar> = .zero
         var covariance: Matrix<2, 2, Scalar> = .zero
-        sources.indices.forEach { index in
+        for index in sources.indices {
             let source = sources[index] - origin
             let target = targets[index] - image
-            (0..<2).forEach { row in
-                (0..<2).forEach { column in
+            for row in (0..<2) {
+                for column in (0..<2) {
                     scatter.rows[row][column] += source.components[row] * source.components[column]
                     covariance.rows[row][column] += target.components[row] * source.components[column]
                 }

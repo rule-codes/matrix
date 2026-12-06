@@ -7,14 +7,14 @@
         @inlinable
         public init(_ rotation: Rotation<Rows, Scalar>) {
             self.init(repeating: 0)
-            (0..<Rows).forEach { index in rows[index][index] = 1 }
+            for index in (0..<Rows) { rows[index][index] = 1 }
             for plane in rotation.planes {
                 let first = plane.first.underlying
                 let second = plane.second.underlying
                 let sine = Scalar.sin(plane.angle.underlying)
                 let cosine = Scalar.cos(plane.angle.underlying)
 
-                (0..<Columns).forEach { column in
+                for column in (0..<Columns) {
                     let a = rows[first][column]
                     let b = rows[second][column]
                     rows[first][column] = cosine * a - sine * b

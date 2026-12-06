@@ -18,7 +18,7 @@ extension Matrix where Scalar: Numeric {
         Vector<Rows, Scalar>(
             InlineArray { row in
                 var result: Scalar = .zero
-                (0..<Columns).forEach { column in result += rows[row][column] * vector.components[column] }
+                for column in (0..<Columns) { result += rows[row][column] * vector.components[column] }
                 return result
             }
         )
@@ -32,7 +32,7 @@ extension Matrix where Scalar: Numeric {
             rows: InlineArray { row in
                 InlineArray { column in
                     var result: Scalar = .zero
-                    (0..<Columns).forEach { inner in result += rows[row][inner] * other.rows[inner][column] }
+                    for inner in (0..<Columns) { result += rows[row][inner] * other.rows[inner][column] }
                     return result
                 }
             }
@@ -91,8 +91,8 @@ extension Matrix: Swift::Equatable where Scalar: Swift::Equatable {
 extension Matrix: Swift::Hashable where Scalar: Swift::Hashable {
     @inlinable
     public func hash(into hasher: inout Hasher) {
-        (0..<Rows).forEach { row in
-            (0..<Columns).forEach { column in hasher.combine(rows[row][column]) }
+        for row in (0..<Rows) {
+            for column in (0..<Columns) { hasher.combine(rows[row][column]) }
         }
     }
 }

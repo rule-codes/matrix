@@ -45,7 +45,7 @@
     extension `Matrix Quaternion Tests` {
         @Suite struct `Quaternion matrix conversion` {
             @Test func `A unit quaternion gives a rotation matrix`() {
-                `Matrix Quaternion Tests`.samples.forEach { quaternion in
+                for quaternion in `Matrix Quaternion Tests`.samples {
                     let matrix = Matrix(quaternion)
                     let product = matrix.multiplied(by: matrix.transposed)
                     #expect(`Matrix Quaternion Tests`.distance(product, .identity) <= 1e-15)
@@ -66,8 +66,8 @@
             }
 
             @Test func `The product of quaternions is the product of matrices`() {
-                `Matrix Quaternion Tests`.samples.forEach { a in
-                    `Matrix Quaternion Tests`.samples.forEach { b in
+                for a in `Matrix Quaternion Tests`.samples {
+                    for b in `Matrix Quaternion Tests`.samples {
                         let composed = Matrix(a.multiplied(by: b))
                         let product = Matrix(a).multiplied(by: Matrix(b))
                         #expect(`Matrix Quaternion Tests`.distance(composed, product) <= 1e-14)
@@ -76,7 +76,7 @@
             }
 
             @Test func `A matrix's quaternion has the same rotation and a non-negative real part`() {
-                `Matrix Quaternion Tests`.samples.forEach { quaternion in
+                for quaternion in `Matrix Quaternion Tests`.samples {
                     let back = Quaternion(Matrix(quaternion))
                     #expect(back.w >= 0)
                     #expect(`Matrix Quaternion Tests`.distance(back, quaternion) <= 1e-14)
@@ -87,7 +87,7 @@
             }
 
             @Test func `The conjugate gives the transposed matrix`() {
-                `Matrix Quaternion Tests`.samples.forEach { quaternion in
+                for quaternion in `Matrix Quaternion Tests`.samples {
                     let distance = `Matrix Quaternion Tests`.distance(Matrix(quaternion.conjugate), Matrix(quaternion).transposed)
                     #expect(distance <= 1e-15)
                 }
