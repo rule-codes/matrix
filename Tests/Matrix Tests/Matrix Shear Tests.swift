@@ -34,7 +34,7 @@
             func `Every ordered axis pair maps the source basis to the target`(factor: Double) throws {
                 try (0..<4).forEach { target in
                     try (0..<4).filter { $0 != target }.forEach { source in
-                        let shear = try Shear<4, Double>(target: Axis.init(Ordinal(UInt(bitPattern: target))), source: Axis.init(Ordinal(UInt(bitPattern: source))), factor: Scale(factor))
+                        let shear = try Shear<4, Double>(target: Axis(Ordinal(UInt(bitPattern: target))), source: Axis(Ordinal(UInt(bitPattern: source))), factor: Scale(factor))
                         let matrix = Matrix(shear)
                         (0..<4).forEach { basis in
                             let unit = Vector<4, Double>(InlineArray { $0 == basis ? 1 : 0 })
