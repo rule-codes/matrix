@@ -5,7 +5,7 @@
     import Foundation
     import Testing
 
-    extension Double: @retroactive Trigonometry.Circular {
+    extension Swift::Double: Trigonometry::Trigonometry.Circular {
         public static func sin(_ x: Double) -> Double { Foundation.sin(x) }
         public static func cos(_ x: Double) -> Double { Foundation.cos(x) }
         public static func tan(_ x: Double) -> Double { Foundation.tan(x) }
