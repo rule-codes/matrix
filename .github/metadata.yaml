@@ -1,8 +1,0 @@
-description: "Namespace root reserved for future multi-dimensional matrix types in Swift."
-topics:
-  - primitives
-  - matrix
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
