@@ -7,19 +7,16 @@
     enum `Matrix Quaternion Tests` {}
 
     extension `Matrix Quaternion Tests` {
-        /// The rotation by `angle` about the axis (x, y, z), normalised.
         static func turn(_ angle: Double, _ x: Double, _ y: Double, _ z: Double) -> Quaternion<Double> {
             let length = (x * x + y * y + z * z).squareRoot()
             let sine = Foundation.sin(angle / 2) / length
             return Quaternion(w: Foundation.cos(angle / 2), x: x * sine, y: y * sine, z: z * sine)
         }
 
-        /// The largest difference between entries.
         static func distance(_ a: Matrix<3, 3, Double>, _ b: Matrix<3, 3, Double>) -> Double {
             [0, 1, 2].flatMap { row in [0, 1, 2].map { column in abs(a.rows[row][column] - b.rows[row][column]) } }.max() ?? 0
         }
 
-        /// The largest difference between parts, up to sign.
         static func distance(_ a: Quaternion<Double>, _ b: Quaternion<Double>) -> Double {
             func apart(_ b: Quaternion<Double>) -> Double {
                 [abs(a.w - b.w), abs(a.x - b.x), abs(a.y - b.y), abs(a.z - b.z)].max() ?? 0
@@ -27,8 +24,6 @@
             return min(apart(b), apart(-b))
         }
 
-        /// Rotations that reach every branch of Shepperd's method: positive trace, and half turns
-        /// whose largest diagonal entry is each of the three.
         static let samples: [Quaternion<Double>] = [
             .identity,
             turn(0.3, 1, 0, 0),

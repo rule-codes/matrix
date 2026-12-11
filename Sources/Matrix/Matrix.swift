@@ -49,7 +49,6 @@ extension Matrix {
 
 extension Matrix {
 
-    /// The entry at a row and a column, each a position counted from zero. A position outside the matrix traps.
     @inlinable
     public subscript(row: Ordinal, column: Ordinal) -> Scalar {
         get { rows[row][column] }

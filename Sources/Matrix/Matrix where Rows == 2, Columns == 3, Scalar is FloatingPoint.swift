@@ -15,15 +15,6 @@ extension Matrix where Rows == 2, Columns == 3, Scalar: FloatingPoint {
 
 extension Matrix where Rows == 2, Columns == 3, Scalar: FloatingPoint {
 
-    /// The affine map nearest to taking each source point to its target: the one that minimises the sum
-    /// of the squared distances from each moved source to its target, the least-squares fit over the
-    /// correspondences. Three points not on one line fit exactly, and so do the four corners of a square
-    /// or rectangle taken to the corners of a parallelogram.
-    ///
-    /// Its linear part is the targets' covariance with the sources times the inverse of the sources' own
-    /// scatter, both about their means, and it takes the sources' mean to the targets' mean. It throws
-    /// `Matrix.Error.singular` when that scatter has a zero determinant, as when the sources all lie on
-    /// one line or there are none.
     @inlinable
     public init<let Count: Int>(
         fitting sources: InlineArray<Count, Vector<2, Scalar>>,

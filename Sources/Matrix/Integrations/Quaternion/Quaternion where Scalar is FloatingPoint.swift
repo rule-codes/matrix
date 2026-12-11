@@ -3,13 +3,6 @@
 
     extension Quaternion where Scalar: FloatingPoint {
 
-        /// The unit quaternion of a rotation matrix, by Shepperd's method, with a non-negative
-        /// real part.
-        ///
-        /// Shepperd's method divides by the largest of the four candidate parts, so it is accurate
-        /// for every rotation, a half turn included. For a matrix that is not a rotation the
-        /// result has no meaning; check orthonormality and a positive determinant first where the
-        /// input is not known to be a rotation.
         @inlinable
         public init(_ matrix: Matrix<3, 3, Scalar>) {
             let m = matrix
@@ -30,7 +23,6 @@
             if w < 0 { self = -self }
         }
 
-        /// The rotation matrix of this unit quaternion.
         @inlinable
         public var matrix: Matrix<3, 3, Scalar> { Matrix(self) }
     }

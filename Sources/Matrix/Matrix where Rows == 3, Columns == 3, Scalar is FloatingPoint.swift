@@ -1,6 +1,5 @@
 extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
 
-    /// The affine map as a projective map of the plane: its two rows over the row (0, 0, 1).
     @inlinable
     public init(_ affine: Matrix<2, 3, Scalar>) {
         self.init(
@@ -12,7 +11,6 @@ extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
         )
     }
 
-    /// The determinant, by the first row's cofactors.
     @inlinable
     public var determinant: Scalar {
         self[0, 0] * (self[1, 1] * self[2, 2] - self[1, 2] * self[2, 1])
@@ -20,8 +18,6 @@ extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
             + self[0, 2] * (self[1, 0] * self[2, 1] - self[1, 1] * self[2, 0])
     }
 
-    /// The inverse: each entry of the adjugate divided by the determinant. It throws `Matrix.Error.singular`
-    /// exactly when the determinant is zero.
     @inlinable
     public func inverted() throws(Error) -> Self {
         let determinant = self.determinant
@@ -41,10 +37,6 @@ extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
         return result
     }
 
-    /// Whether this matrix is a rotation of space to within a tolerance: every entry of `self · transposed`
-    /// is within `tolerance` of the identity's, so the rows are orthonormal up to it, and the determinant is
-    /// positive, so it is +1 up to it and the matrix turns without reflecting. A matrix with an entry that is
-    /// not a number, or a tolerance that is negative or not a number, is not a rotation.
     @inlinable
     public func isRotation(within tolerance: Scalar) -> Bool {
         let product = multiplied(by: transposed)
@@ -55,10 +47,6 @@ extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
         return orthonormal && determinant > 0
     }
 
-    /// A point of the plane through this matrix as a projective map: the column (x, y, 1) multiplied, and its
-    /// first two entries divided by the third. For the lift of an affine map, whose last row is (0, 0, 1), it
-    /// is the affine map's `applied(to:)` exactly. A point the map sends to infinity, where the third entry is
-    /// zero, comes back with entries that are not finite.
     @inlinable
     public func projected(_ point: Vector<2, Scalar>) -> Vector<2, Scalar> {
         let moved = applied(to: Vector<3, Scalar>([point[0], point[1], 1]))
@@ -68,15 +56,6 @@ extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
 
 extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
 
-    /// The projective map that takes each of four points exactly onto its target: the map of the plane that
-    /// keeps straight lines straight and is fixed by four points, no three of them on one line, and their
-    /// images. Four corners of a quadrilateral fitted onto another are a picture of a card seen in perspective.
-    ///
-    /// It is the map that takes the unit square's corners (0, 0), (1, 0), (1, 1), (0, 1) onto the targets,
-    /// after the inverse of the one that takes them onto the sources, each by Heckbert's closed form. When the
-    /// targets are a parallelogram of the sources' affine image the last row is (0, 0, 1) up to rounding, and
-    /// the map is affine. It throws `Matrix.Error.singular` when three of the sources, or of the targets, lie on
-    /// one line, as no such map then exists.
     @inlinable
     public init(fitting sources: InlineArray<4, Vector<2, Scalar>>, onto targets: InlineArray<4, Vector<2, Scalar>>) throws(Error) {
         let from = try Self.square(onto: sources)
@@ -84,8 +63,6 @@ extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
         self = to.multiplied(by: try from.inverted())
     }
 
-    /// The projective map that takes the unit square's corners, in the order (0, 0), (1, 0), (1, 1), (0, 1),
-    /// onto four points, by Heckbert's closed form.
     @usableFromInline
     static func square(onto corners: InlineArray<4, Vector<2, Scalar>>) throws(Error) -> Self {
         let (x0, y0) = (corners[0][0], corners[0][1])
