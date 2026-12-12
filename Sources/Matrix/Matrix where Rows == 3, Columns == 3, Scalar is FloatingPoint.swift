@@ -23,9 +23,9 @@ extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
         let determinant = self.determinant
         guard determinant != 0 else { throw .singular }
         func minor(_ row: Int, _ column: Int) -> Scalar {
-            let rows = (0..<3).filter { $0 != row }
-            let columns = (0..<3).filter { $0 != column }
-            return self.rows[rows[0]][columns[0]] * self.rows[rows[1]][columns[1]] - self.rows[rows[0]][columns[1]] * self.rows[rows[1]][columns[0]]
+            let (top, bottom) = (row == 0 ? 1 : 0, row == 2 ? 1 : 2)
+            let (left, right) = (column == 0 ? 1 : 0, column == 2 ? 1 : 2)
+            return self.rows[top][left] * self.rows[bottom][right] - self.rows[top][right] * self.rows[bottom][left]
         }
         var result = Self(repeating: .zero)
         for row in (0..<3) {
