@@ -50,7 +50,6 @@ let package = Package(
                 .target(
                     name: "Matrix"
                 ),
-                .product(name: "Projection", package: "projection"),
                 .product(name: "Quaternion", package: "quaternion"),
                 .product(name: "Rotation", package: "rotation"),
                 .product(name: "Trigonometry", package: "trigonometry"),
