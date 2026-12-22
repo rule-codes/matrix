@@ -88,3 +88,18 @@ extension `Matrix Tests` {
         }
     }
 }
+
+extension `Matrix Tests` {
+    @Suite struct `Matrix addition and hashing` {
+        static let small = Matrix<2, 2, Int>(rows: [[1, 2], [3, 4]])
+        static let large = Matrix<2, 2, Int>(rows: [[10, 20], [30, 40]])
+
+        @Test func `adding matrices adds their elements`() {
+            #expect(Self.small + Self.large == Matrix<2, 2, Int>(rows: [[11, 22], [33, 44]]))
+        }
+
+        @Test func `matrices with the same elements are one member of a set`() {
+            #expect(Set([Self.small, Self.small, Self.large]).count == 2)
+        }
+    }
+}
