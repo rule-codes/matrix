@@ -19,14 +19,14 @@ extension Matrix where Rows == 4, Columns == 4, Scalar: FloatingPoint {
 
         @inlinable
         public init?(_ matrix: Matrix<4, 4, Scalar>, within tolerance: Scalar) {
-            guard matrix[3, 0] == 0, matrix[3, 1] == 0, matrix[3, 2] == 0, matrix[3, 3] == 1 else { return nil }
-            self.init(rotation: matrix.linear, translation: matrix.translation, within: tolerance)
+            guard let affine = Matrix<3, 4, Scalar>(matrix) else { return nil }
+            self.init(rotation: affine.linear, translation: affine.translation, within: tolerance)
         }
     }
 }
 
 extension Matrix.Rigid: Swift::Equatable {}
-extension Matrix.Rigid: Swift::Hashable where Scalar: Swift::Hashable {}
+extension Matrix.Rigid: Swift::Hashable {}
 extension Matrix.Rigid: Swift::Sendable where Scalar: Swift::Sendable {}
 
 extension Matrix.Rigid {

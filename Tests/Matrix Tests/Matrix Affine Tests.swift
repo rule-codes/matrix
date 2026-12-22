@@ -110,6 +110,72 @@ extension `Matrix Tests` {
             #expect(throws: Matrix<2, 3, Double>.Error.singular) { try map.inverted() }
         }
 
+        static let matrices: [Matrix<3, 3, Double>] = [
+            Matrix(rows: [[4, 7, 1], [2, 6, -3], [0.5, 1, 9]]),
+            Matrix(rows: [[1, 1, 1], [1, 1 + 1e-6, 1], [1, 1, 1 - 1e-6]]),
+            Matrix(rows: [[0, 0, 3], [0, -2, 0], [7, 0, 0]]),
+            Matrix(rows: [[1, 1.0 / 2, 1.0 / 3], [1.0 / 2, 1.0 / 3, 1.0 / 4], [1.0 / 3, 1.0 / 4, 1.0 / 5]]),
+        ]
+
+        static func distance<let N: Int>(_ a: Matrix<N, N, Double>, _ b: Matrix<N, N, Double>) -> Double {
+            (a - b).largest
+        }
+
+        static func size(_ m: Matrix<2, 2, Double>) -> Double { abs(m[0, 0] * m[1, 1]) + abs(m[0, 1] * m[1, 0]) }
+
+        static func size(_ m: Matrix<3, 3, Double>) -> Double {
+            [(1, 2), (2, 0), (0, 1)].enumerated().reduce(0) { sum, pair in
+                let (column, (left, right)) = pair
+                return sum + abs(m.rows[0][column]) * (abs(m.rows[1][left] * m.rows[2][right]) + abs(m.rows[1][right] * m.rows[2][left]))
+            }
+        }
+
+        @Test(arguments: [1e-90, 1, 1e90])
+        func `The inverse times the matrix is the identity within the bound that refuses a matrix when it reaches one`(factor: Double) throws {
+            for matrix in Self.matrices {
+                let scaled = matrix.map { $0 * factor }
+                let bound = 16 * Double.ulpOfOne * Self.size(scaled) / abs(scaled.determinant)
+                #expect(bound < 1)
+                #expect(Self.distance(try scaled.inverted().multiplied(by: scaled), .identity) <= bound)
+            }
+            for matrix in [Matrix<2, 2, Double>(rows: [[4, 7], [2, 6]]), Matrix(rows: [[1, 1], [1, 1 + 1e-9]]), Matrix(rows: [[0, 3], [-2, 0.1]])] {
+                let scaled = matrix.map { $0 * factor }
+                let bound = 16 * Double.ulpOfOne * Self.size(scaled) / abs(scaled.determinant)
+                #expect(bound < 1)
+                #expect(Self.distance(try scaled.inverted().multiplied(by: scaled), .identity) <= bound)
+            }
+        }
+
+        @Test func `The size of the entries does not decide whether a matrix inverts`() throws {
+            for size in [1e200, 1e-200] {
+                let flat = Matrix<2, 2, Double>(rows: [[size, 0], [0, size]])
+                #expect(Self.distance(try flat.inverted().map { $0 * size }, .identity) <= .ulpOfOne)
+                let solid = Matrix<3, 3, Double>(rows: [[size, 0, 0], [0, size, 0], [0, 0, size]])
+                #expect(Self.distance(try solid.inverted().map { $0 * size }, .identity) <= .ulpOfOne)
+            }
+            let mixed = Matrix<2, 2, Double>(rows: [[0x1p600, 0x1p-600], [0x1p600, 0x1p-599]])
+            #expect(try mixed.inverted() == Matrix(rows: [[0x1p-599, -0x1p-600], [-0x1p600, 0x1p600]]))
+        }
+
+        @Test func `A determinant that only rounding keeps from zero is the singular failure`() {
+            for factor in [0.1, 1.0 / 3, 0.7, 1e-9] {
+                let flat = Matrix<2, 2, Double>(rows: [[0.1, 0.3], [0.1 * factor, 0.3 * factor]])
+                #expect(throws: Matrix<2, 2, Double>.Error.singular) { try flat.inverted() }
+                let solid = Matrix<3, 3, Double>(
+                    rows: [[0.1, 0.3, 0.7], [1.1, -0.4, 0.2], [0.1 * factor + 1.1, 0.3 * factor - 0.4, 0.7 * factor + 0.2]]
+                )
+                #expect(throws: Matrix<3, 3, Double>.Error.singular) { try solid.inverted() }
+            }
+        }
+
+        @Test(arguments: [Double.nan, .infinity])
+        func `An entry that is no number is the singular failure`(entry: Double) {
+            #expect(throws: Matrix<2, 2, Double>.Error.singular) { try Matrix<2, 2, Double>(rows: [[entry, 0], [0, 1]]).inverted() }
+            #expect(throws: Matrix<3, 3, Double>.Error.singular) {
+                try Matrix<3, 3, Double>(rows: [[1, 0, 0], [0, 1, 0], [0, entry, 1]]).inverted()
+            }
+        }
+
         @Test func `A nearly singular matrix still inverts`() throws {
             let thin = Matrix<2, 2, Double>(rows: [[1, 0], [0, 0x1p-1000]])
             #expect(try thin.inverted() == Matrix<2, 2, Double>(rows: [[1, 0], [0, 0x1p1000]]))
@@ -209,10 +275,22 @@ extension `Matrix Tests` {
         @Test func `Sources on one line, or none, are the singular failure`() {
             let line: InlineArray<4, Point> = [Point([0, 0]), Point([1, 1]), Point([2, 2]), Point([3, 3])]
             #expect(throws: Map.Error.singular) { try Map(fitting: line, onto: Self.quadrilateral) }
+            for offset in [0, 1e3, -1e6, 1e9] {
+                let rounded: InlineArray<4, Point> = InlineArray { index in
+                    Point([offset + 0.1 * Double(index), offset + 0.3 * Double(index)])
+                }
+                #expect(throws: Map.Error.singular) { try Map(fitting: rounded, onto: Self.quadrilateral) }
+            }
             let coincident: InlineArray<4, Point> = [Point([1, 2]), Point([1, 2]), Point([1, 2]), Point([1, 2])]
             #expect(throws: Map.Error.singular) { try Map(fitting: coincident, onto: Self.quadrilateral) }
             let none: InlineArray<0, Point> = []
             #expect(throws: Map.Error.singular) { try Map(fitting: none, onto: none) }
         }
+    }
+}
+
+extension Matrix where Scalar == Double {
+    fileprivate var largest: Double {
+        (0..<(Rows * Columns)).map { abs(rows[$0 / Columns][$0 % Columns]) }.max() ?? 0
     }
 }

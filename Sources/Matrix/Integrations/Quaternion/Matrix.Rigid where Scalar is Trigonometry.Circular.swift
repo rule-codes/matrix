@@ -7,8 +7,8 @@
         public func interpolated(to other: Self, at share: Scalar) -> Self {
             if share == 0 { return self }
             if share == 1 { return other }
-            let turn = Quaternion(rotation).interpolated(to: Quaternion(other.rotation), at: share)
-            return Self(unchecked: Matrix<3, 3, Scalar>(turn), translation: translation.interpolated(to: other.translation, at: share))
+            let turn = Quaternion(turn: rotation).interpolated(to: Quaternion(turn: other.rotation), at: share)
+            return Self(unchecked: Matrix<3, 3, Scalar>(unit: turn), translation: translation.interpolated(to: other.translation, at: share))
         }
     }
 #endif

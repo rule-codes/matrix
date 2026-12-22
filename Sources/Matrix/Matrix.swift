@@ -50,6 +50,19 @@ extension Matrix {
 extension Matrix {
 
     @inlinable
+    public func map<Result, E: Swift::Error>(
+        _ transform: (Scalar) throws(E) -> Result
+    ) throws(E) -> Matrix<Rows, Columns, Result> {
+        let result: InlineArray<Rows, InlineArray<Columns, Result>> = try InlineArray { row throws(E) in
+            try InlineArray { column throws(E) in try transform(rows[row][column]) }
+        }
+        return Matrix<Rows, Columns, Result>(rows: result)
+    }
+}
+
+extension Matrix {
+
+    @inlinable
     public subscript(row: Ordinal, column: Ordinal) -> Scalar {
         get { rows[row][column] }
         set { rows[row][column] = newValue }

@@ -4,7 +4,13 @@
     extension Quaternion where Scalar: FloatingPoint {
 
         @inlinable
-        public init(_ matrix: Matrix<3, 3, Scalar>) {
+        public init?(_ matrix: Matrix<3, 3, Scalar>, within tolerance: Scalar) {
+            guard matrix.isRotation(within: tolerance) else { return nil }
+            self.init(turn: matrix)
+        }
+
+        @inlinable
+        init(turn matrix: Matrix<3, 3, Scalar>) {
             let m = matrix
             let trace = m[0, 0] + m[1, 1] + m[2, 2]
             if trace > 0 {
@@ -24,6 +30,6 @@
         }
 
         @inlinable
-        public var matrix: Matrix<3, 3, Scalar> { Matrix(self) }
+        public var matrix: Matrix<3, 3, Scalar>? { Matrix(self) }
     }
 #endif

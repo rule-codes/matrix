@@ -11,6 +11,12 @@ extension Matrix where Rows == 2, Columns == 3, Scalar: Numeric {
     }
 
     @inlinable
+    public init?(_ matrix: Matrix<3, 3, Scalar>) {
+        guard matrix[2, 0] == .zero, matrix[2, 1] == .zero, matrix[2, 2] == 1 else { return nil }
+        self.init(rows: InlineArray { row in matrix.rows[row] })
+    }
+
+    @inlinable
     public var linear: Matrix<2, 2, Scalar> {
         Matrix<2, 2, Scalar>(rows: [[self[0, 0], self[0, 1]], [self[1, 0], self[1, 1]]])
     }

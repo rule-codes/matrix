@@ -57,5 +57,28 @@ extension `Matrix Tests` {
                 try Map.looking(at: Vector(x: 1, y: 5, z: 3), from: eye, up: Vector(x: 0, y: 2, z: 0))
             }
         }
+
+        @Test func `Up along the line of sight is refused after rounding too`() {
+            let sights: [Vector<3, Double>] = [Vector(x: 1, y: 2, z: 3), Vector(x: -0.7, y: 0.1, z: 0.3), Vector(x: 1e3, y: 7, z: -11)]
+            for sight in sights {
+                for factor in [0.1, -0.3, 1e-200, 1e200] {
+                    let up = Vector(x: sight[0] * factor, y: sight[1] * factor, z: sight[2] * factor)
+                    for eye in [Vector.zero, Vector(x: 0.1, y: 0.2, z: 0.3), Vector(x: 1e6, y: -1e5, z: 3)] {
+                        #expect(throws: Map.Error.singular) { try Map.looking(at: eye + sight, from: eye, up: up) }
+                    }
+                }
+            }
+        }
+
+        @Test func `A target that only rounding parts from the eye is refused`() {
+            let eye = Vector<3, Double>(x: 0.1 + 0.2, y: 0, z: 0)
+            #expect(throws: Map.Error.singular) { try Map.looking(at: Vector(x: 0.3, y: 0, z: 0), from: eye, up: Vector(x: 0, y: 1, z: 0)) }
+        }
+
+        @Test(arguments: [1e-3, 1e-6, 1e-9])
+        func `Up close to the line of sight still gives an orthonormal turn`(angle: Double) throws {
+            let view = try Map.looking(at: Vector(x: 1, y: 2, z: 3), from: .zero, up: Vector(x: 1, y: 2, z: 3 + angle))
+            #expect(view.isRigid(within: 64 * .ulpOfOne / angle))
+        }
     }
 }

@@ -6,8 +6,7 @@
 
         @inlinable
         public init(_ rotation: Rotation<Rows, Scalar>) {
-            self.init(repeating: 0)
-            for index in (0..<Rows) { rows[index][index] = 1 }
+            self = .identity
             for plane in rotation.planes {
                 let first = plane.first.underlying
                 let second = plane.second.underlying

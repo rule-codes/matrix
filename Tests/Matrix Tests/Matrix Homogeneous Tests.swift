@@ -25,5 +25,15 @@ extension `Matrix Tests` {
             #expect(Map.scale(5) == Map.scale(Vector([5, 5, 5])))
             #expect(Map.scale(2).applied(to: Vector([1, -2, 3, 1])) == Vector([2, -4, 6, 1]))
         }
+
+        @Test func `The affine part is read back, and only from a map that is affine`() {
+            let map = Map(linear: Matrix(rows: [[1, 2, 3], [4, 5, 6], [7, 8, 9]]), translation: Vector([10, 11, 12]))
+            let affine = Matrix<3, 4, Int>(map)
+            #expect(affine?.linear == Matrix<3, 3, Int>(rows: [[1, 2, 3], [4, 5, 6], [7, 8, 9]]))
+            #expect(affine?.translation == Vector([10, 11, 12]))
+            var perspective = map
+            perspective.rows[3] = [0, 0, -1, 0]
+            #expect(Matrix<3, 4, Int>(perspective) == nil)
+        }
     }
 }

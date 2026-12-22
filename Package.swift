@@ -16,6 +16,7 @@ let package = Package(
         .trait(name: "Trigonometry", description: "Circular trigonometry for rotation matrices"),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/angle", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/projection", branch: "main"),
         .package(url: "https://github.com/rule-codes/quaternion", branch: "main"),
@@ -30,12 +31,13 @@ let package = Package(
             name: "Matrix",
             dependencies: [
                 .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Projection", package: "projection"),
-                .product(name: "Quaternion", package: "quaternion"),
-                .product(name: "Rotation", package: "rotation"),
+                .product(name: "Projection", package: "projection", condition: .when(traits: ["Projection"])),
+                .product(name: "Quaternion", package: "quaternion", condition: .when(traits: ["Quaternion"])),
+                .product(name: "Rotation", package: "rotation", condition: .when(traits: ["Rotation"])),
+                .product(name: "Angle", package: "angle"),
                 .product(name: "Trigonometry", package: "trigonometry"),
-                .product(name: "Scale", package: "scale"),
-                .product(name: "Shear", package: "shear"),
+                .product(name: "Scale", package: "scale", condition: .when(traits: ["Scale"])),
+                .product(name: "Shear", package: "shear", condition: .when(traits: ["Shear"])),
 
                 .product(
                     name: "Vector",
@@ -50,11 +52,12 @@ let package = Package(
                 .target(
                     name: "Matrix"
                 ),
-                .product(name: "Quaternion", package: "quaternion"),
-                .product(name: "Rotation", package: "rotation"),
+                .product(name: "Quaternion", package: "quaternion", condition: .when(traits: ["Quaternion"])),
+                .product(name: "Rotation", package: "rotation", condition: .when(traits: ["Rotation"])),
+                .product(name: "Angle", package: "angle"),
                 .product(name: "Trigonometry", package: "trigonometry"),
-                .product(name: "Scale", package: "scale"),
-                .product(name: "Shear", package: "shear"),
+                .product(name: "Scale", package: "scale", condition: .when(traits: ["Scale"])),
+                .product(name: "Shear", package: "shear", condition: .when(traits: ["Shear"])),
             ],
             path: "Tests/Matrix Tests"
         ),

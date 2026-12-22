@@ -28,8 +28,9 @@ extension `Matrix Tests` {
             for map in Self.motions + (try Self.views()) {
                 let rigid = try #require(Rigid(map, within: 1e-12))
                 #expect(rigid.matrix == map)
-                #expect(rigid.rotation == map.linear)
-                #expect(rigid.translation == map.translation)
+                let affine = try #require(Matrix<3, 4, Double>(map))
+                #expect(rigid.rotation == affine.linear)
+                #expect(rigid.translation == affine.translation)
                 #expect(map.isRigid(within: 1e-12))
                 let point = Vector<3, Double>(x: 0.25, y: -3, z: 5)
                 let moved = map.applied(to: Vector([point[0], point[1], point[2], 1]))
@@ -89,6 +90,7 @@ extension `Matrix Tests` {
 }
 
 #if Quaternion && Rotation && Trigonometry
+    import Angle
     import Foundation
 
     extension `Matrix Tests` {
@@ -97,7 +99,7 @@ extension `Matrix Tests` {
             typealias Rigid = Map.Rigid
 
             static func turn(_ angle: Double) -> Matrix<3, 3, Double> {
-                Map.rotation(aboutZ: angle).linear
+                .rotation(aboutZ: Angle.Radian.Value(angle))
             }
 
             @Test func `The ends come back exactly`() throws {

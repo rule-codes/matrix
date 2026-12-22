@@ -53,3 +53,38 @@ extension `Matrix Tests` {
         }
     }
 }
+
+extension `Matrix Tests` {
+    @Suite struct `A function of one entry is taken over every entry` {
+        struct Refusal: Swift.Error, Equatable {}
+
+        @Test func `Mapping keeps the places and takes the result's type`() {
+            let matrix = Matrix<2, 3, Int>(rows: [[1, 2, 3], [4, 5, 6]])
+            #expect(matrix.map { Double($0) / 2 } == Matrix<2, 3, Double>(rows: [[0.5, 1, 1.5], [2, 2.5, 3]]))
+        }
+
+        @Test func `Mapping passes on the error of the function`() {
+            let matrix = Matrix<2, 2, Int>(rows: [[1, 2], [3, 4]])
+            #expect(throws: Refusal()) {
+                try matrix.map { entry throws(Refusal) in
+                    if entry == 3 { throw Refusal() }
+                    return entry
+                }
+            }
+        }
+
+        @Test func `Interpolating moves every entry in a straight line`() {
+            let start = Matrix<2, 2, Double>(rows: [[0, 1], [2, 3]])
+            let end = Matrix<2, 2, Double>(rows: [[4, 1], [0, -5]])
+            #expect(start.interpolated(to: end, at: 0) == start)
+            #expect(start.interpolated(to: end, at: 0.25) == Matrix(rows: [[1, 1], [1.5, 1]]))
+            #expect(start.interpolated(to: end, at: 1) == end)
+        }
+
+        @Test func `The determinant of integers is an integer`() {
+            #expect(Matrix<2, 2, Int>(rows: [[1, 2], [3, 4]]).determinant == -2)
+            #expect(Matrix<3, 3, Int>(rows: [[2, 0, 1], [1, 3, 2], [1, 1, 1]]).determinant == 0)
+            #expect(Matrix<3, 3, Int>(rows: [[2, 0, 1], [1, 3, 2], [1, 1, 4]]).determinant == 18)
+        }
+    }
+}

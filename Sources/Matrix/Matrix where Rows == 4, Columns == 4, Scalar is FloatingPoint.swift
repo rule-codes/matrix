@@ -9,8 +9,14 @@ extension Matrix where Rows == 4, Columns == 4, Scalar: FloatingPoint {
         func normalized(_ vector: Vector<3, Scalar>) throws(Error) -> Vector<3, Scalar> {
             do throws(Vector<3, Scalar>.Error) { return try vector.normalized } catch { throw .singular }
         }
-        let forward = try normalized(target - eye)
-        let right = try normalized(forward.cross(up))
+        func size(_ vector: Vector<3, Scalar>) -> Scalar {
+            Swift.max(vector[0].magnitude, vector[1].magnitude, vector[2].magnitude)
+        }
+        let sight = target - eye
+        let forward = try normalized(sight)
+        let across = forward.cross(try normalized(up))
+        guard !Self.isRounding(size(across), of: 1 + (size(target) + size(eye)) / size(sight)) else { throw .singular }
+        let right = try normalized(across)
         let above = right.cross(forward)
         let turn = Matrix<3, 3, Scalar>(
             rows: [
@@ -20,7 +26,9 @@ extension Matrix where Rows == 4, Columns == 4, Scalar: FloatingPoint {
             ]
         )
         let moved = turn.applied(to: eye)
-        return Self(linear: turn, translation: Vector([-moved[0], -moved[1], -moved[2]]))
+        let view = Self(linear: turn, translation: Vector([-moved[0], -moved[1], -moved[2]]))
+        guard view.isFinite else { throw .singular }
+        return view
     }
 }
 

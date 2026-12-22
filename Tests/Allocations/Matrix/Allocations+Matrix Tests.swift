@@ -26,7 +26,13 @@
                 Benchmark.consume(Matrix<3, 3, Swift.Double>.identity)
                 Benchmark.consume(Matrix<2, 3, Swift.Double>.identity)
             }
-            Self.record("Matrix.init(_:)", expected: 0) { Benchmark.consume(Matrix<3, 3, Swift.Double>(affine)) }
+            Self.record("Matrix.init(_:)", expected: 0) {
+                Benchmark.consume(Matrix<3, 3, Swift.Double>(affine))
+                Benchmark.consume(Matrix<2, 3, Swift.Double>(plane))
+                Benchmark.consume(Matrix<3, 4, Swift.Double>(Matrix<4, 4, Swift.Double>.identity))
+            }
+            Self.record("Matrix.interpolated(to:at:)", expected: 0) { Benchmark.consume(square.interpolated(to: other, at: 0.5)) }
+            Self.record("Matrix.map(_:)", expected: 0) { Benchmark.consume(wide.map { $0 * 2 }) }
             Self.record("Matrix.init(repeating:)", expected: 0) {
                 Benchmark.consume(Matrix<3, 4, Swift.Double>(repeating: 1))
             }

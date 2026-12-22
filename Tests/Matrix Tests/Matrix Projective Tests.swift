@@ -14,16 +14,16 @@ extension `Matrix Tests` {
 
         @Test func `The fit takes each corner onto its target`() throws {
             let map = try Map(fitting: Self.square, onto: Self.card)
-            for index in (0..<4) { #expect(Self.near(map.projected(Self.square[index]), Self.card[index])) }
+            for index in (0..<4) { #expect(Self.near(try #require(map.projected(Self.square[index])), Self.card[index])) }
             let wide: InlineArray<4, Vector<2, Double>> = [Vector([0, 0]), Vector([640, 0]), Vector([640, 360]), Vector([0, 360])]
             let other = try Map(fitting: wide, onto: Self.card)
-            for index in (0..<4) { #expect(Self.near(other.projected(wide[index]), Self.card[index])) }
+            for index in (0..<4) { #expect(Self.near(try #require(other.projected(wide[index])), Self.card[index])) }
         }
 
         @Test func `The fit keeps straight lines straight and is not affine for a trapezoid`() throws {
             let map = try Map(fitting: Self.square, onto: Self.card)
-            let ends = (map.projected(Vector([0, 0.5])), map.projected(Vector([1, 0.5])))
-            let middle = map.projected(Vector([0.3, 0.5]))
+            let ends = (try #require(map.projected(Vector([0, 0.5]))), try #require(map.projected(Vector([1, 0.5]))))
+            let middle = try #require(map.projected(Vector([0.3, 0.5])))
             let cross = (ends.1[0] - ends.0[0]) * (middle[1] - ends.0[1]) - (ends.1[1] - ends.0[1]) * (middle[0] - ends.0[0])
             #expect(abs(cross) < 1e-9)
             #expect(map[2, 0] != 0 || map[2, 1] != 0)
@@ -39,7 +39,8 @@ extension `Matrix Tests` {
             let map = try Map(fitting: Self.square, onto: Self.card)
             let inverse = try map.inverted()
             let point = Vector<2, Double>([0.25, 0.75])
-            #expect(Self.near(inverse.projected(map.projected(point)), point))
+            let moved = try #require(map.projected(point))
+            #expect(Self.near(try #require(inverse.projected(moved)), point))
             #expect(throws: Matrix<3, 3, Double>.Error.singular) { try Map(repeating: 1).inverted() }
         }
 
@@ -52,6 +53,37 @@ extension `Matrix Tests` {
             let affine = Matrix<2, 3, Double>(rows: [[0.5, -1.25, 3], [2, 0.75, -4]])
             let point = Vector<2, Double>([1.1, -2.3])
             #expect(Map(affine).projected(point) == affine.applied(to: point))
+        }
+
+        @Test func `Three points on a line fit nothing, wherever the line lies and whichever three they are`() {
+            let start = Vector<2, Double>([0.1, 0.7])
+            for offset in [0, 1e3, -1e6] {
+                for skipped in (0..<4) {
+                    let corners: InlineArray<4, Vector<2, Double>> = InlineArray { index in
+                        if index == skipped { return Vector([offset + 5, offset]) }
+                        let step = Double((index + 4 - skipped) % 4)
+                        return Vector([offset + start[0] + 0.1 * step, offset + start[1] + 0.3 * step])
+                    }
+                    #expect(throws: Map.Error.singular) { try Map(fitting: Self.square, onto: corners) }
+                    #expect(throws: Map.Error.singular) { try Map(fitting: corners, onto: Self.square) }
+                }
+            }
+        }
+
+        @Test func `A point sent to infinity has no image`() {
+            let horizon = Map(rows: [[1, 0, 0], [0, 1, 0], [1, 1, -0.3]])
+            #expect(horizon.projected(Vector([0.3, 0])) == nil)
+            #expect(horizon.projected(Vector([0.1, 0.2])) == nil)
+            #expect(horizon.projected(Vector([.nan, 0])) == nil)
+            #expect(Map(rows: [[0, 0, 0], [0, 0, 0], [0, 0, 0]]).projected(.zero) == nil)
+            #expect(horizon.projected(Vector([1, 0.3])) == Vector([1, 0.3]))
+        }
+
+        @Test func `The affine part is read back, and only from a map that is affine`() {
+            let affine = Matrix<2, 3, Double>(rows: [[0.5, -1.25, 3], [2, 0.75, -4]])
+            #expect(Matrix<2, 3, Double>(Map(affine)) == affine)
+            #expect(Matrix<2, 3, Double>(Map(rows: [[1, 0, 0], [0, 1, 0], [0.1, 0, 1]])) == nil)
+            #expect(Matrix<2, 3, Double>(Map(rows: [[1, 0, 0], [0, 1, 0], [0, 0, 2]])) == nil)
         }
     }
 }

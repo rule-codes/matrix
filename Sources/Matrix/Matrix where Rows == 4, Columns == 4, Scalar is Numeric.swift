@@ -13,16 +13,6 @@ extension Matrix where Rows == 4, Columns == 4, Scalar: Numeric {
     }
 
     @inlinable
-    public var linear: Matrix<3, 3, Scalar> {
-        Matrix<3, 3, Scalar>(rows: InlineArray { row in InlineArray { column in rows[row][column] } })
-    }
-
-    @inlinable
-    public var translation: Vector<3, Scalar> {
-        Vector([self[0, 3], self[1, 3], self[2, 3]])
-    }
-
-    @inlinable
     public static func translation(_ offset: Vector<3, Scalar>) -> Self {
         Self(linear: .identity, translation: offset)
     }

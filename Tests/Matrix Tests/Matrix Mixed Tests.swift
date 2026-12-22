@@ -1,4 +1,5 @@
 #if Rotation && Trigonometry
+    import Angle
     import Foundation
     import Matrix
     import Rotation
@@ -11,7 +12,7 @@
 
             static let maps: [Map] = [
                 .identity,
-                .rotation(2.5, about: Vector(x: 3.0, y: -1.0)),
+                .rotation(Angle.Radian.Value(2.5), about: Vector(x: 3.0, y: -1.0)),
                 Map(rows: [[2, 3, 7], [0, -4, 1]]),
                 Map(rows: [[-1, 0.5, -2], [0.25, 3, 9]]),
             ]
@@ -31,16 +32,16 @@
 
             @Test(arguments: [0.25, 0.5, 0.75])
             func `A turn mixed from the identity is a turn by that share of the angle`(share: Double) {
-                let turn = Map.rotation(2.5, about: Vector(x: 3.0, y: -1.0))
+                let turn = Map.rotation(Angle.Radian.Value(2.5), about: Vector(x: 3.0, y: -1.0))
                 let mixed = Map.identity.mixed(to: turn, at: share)
-                #expect(Self.close(Map(rows: [[mixed[0, 0], mixed[0, 1], 0], [mixed[1, 0], mixed[1, 1], 0]]), .rotation(2.5 * share)))
+                #expect(Self.close(Map(rows: [[mixed[0, 0], mixed[0, 1], 0], [mixed[1, 0], mixed[1, 1], 0]]), .rotation(Angle.Radian.Value(2.5 * share))))
                 let determinant = mixed.linear.determinant
                 #expect(abs(determinant - 1) < 1e-12)
             }
 
             @Test func `The angle goes the shorter way round`() {
-                let mixed = Map.rotation(3).mixed(to: .rotation(-3), at: 0.5)
-                #expect(Self.close(mixed, .rotation(Double.pi)))
+                let mixed = Map.rotation(Angle.Radian.Value(3)).mixed(to: .rotation(Angle.Radian.Value(-3)), at: 0.5)
+                #expect(Self.close(mixed, .rotation(Angle.Radian.Value(Double.pi))))
             }
 
             @Test func `Stretch and translation move in a straight line`() {

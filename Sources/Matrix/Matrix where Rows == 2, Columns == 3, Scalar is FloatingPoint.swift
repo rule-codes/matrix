@@ -9,7 +9,9 @@ extension Matrix where Rows == 2, Columns == 3, Scalar: FloatingPoint {
             throw .singular
         }
         let moved = inverse.applied(to: translation)
-        return Self(linear: inverse, translation: Vector([-moved[0], -moved[1]]))
+        let result = Self(linear: inverse, translation: Vector([-moved[0], -moved[1]]))
+        guard result.isFinite else { throw .singular }
+        return result
     }
 }
 
@@ -22,7 +24,9 @@ extension Matrix where Rows == 2, Columns == 3, Scalar: FloatingPoint {
     ) throws(Error) {
         var origin: Vector<2, Scalar> = .zero
         var image: Vector<2, Scalar> = .zero
+        var size: Scalar = .zero
         for index in sources.indices {
+            size = Swift.max(size, sources[index][0].magnitude, sources[index][1].magnitude)
             origin += sources[index]
             image += targets[index]
         }
@@ -41,6 +45,8 @@ extension Matrix where Rows == 2, Columns == 3, Scalar: FloatingPoint {
                 }
             }
         }
+        let thickness = (scatter.determinant / (scatter[0, 0] + scatter[1, 1]) / count).squareRoot()
+        guard !Self.isRounding(thickness, of: size) else { throw .singular }
         let inverse: Matrix<2, 2, Scalar>
         do throws(Matrix<2, 2, Scalar>.Error) {
             inverse = try scatter.inverted()
@@ -50,5 +56,6 @@ extension Matrix where Rows == 2, Columns == 3, Scalar: FloatingPoint {
         let linear = covariance.multiplied(by: inverse)
         let moved = linear.applied(to: origin)
         self.init(linear: linear, translation: image - moved)
+        guard isFinite else { throw .singular }
     }
 }
