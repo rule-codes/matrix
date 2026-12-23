@@ -56,6 +56,8 @@
                 do { Benchmark.consume(try affine.inverted()) } catch {}
                 do { Benchmark.consume(try plane.inverted()) } catch {}
             }
+            Self.record("Matrix.singular", expected: 0) { Benchmark.consume(plane.singular) }
+            Self.record("Matrix.triangular(adding:)", expected: 0) { Benchmark.consume(plane.triangular(adding: spatial)) }
             Self.record("Matrix.projected(_:)", expected: 0) { Benchmark.consume(plane.projected(flat)) }
             Self.record("Matrix.init(linear:about:)", expected: 0) {
                 Benchmark.consume(Matrix<2, 3, Swift.Double>(linear: square, about: flat))

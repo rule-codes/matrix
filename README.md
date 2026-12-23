@@ -39,3 +39,4 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Matrix` (struct)
 - `Matrix.Error` (enum)
 - `Matrix.Rigid` (struct)
+- `Matrix.Singular` (struct)
