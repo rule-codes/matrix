@@ -1,6 +1,8 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Matrix
+    import Projection
+    import Shear
     import Testing
 
     extension Allocations {
@@ -47,10 +49,10 @@
                 Benchmark.consume(affine.applied(to: flat))
                 Benchmark.consume(Matrix<2, 3, Swift.Int>.translation(integers).applied(to: integers))
             }
-            Self.record("Matrix.multiplied(by:)", expected: 0) {
+            Self.record("Matrix.multiplied(by: Matrix<Columns, OtherColumns, Scalar>)", expected: 0) {
                 Benchmark.consume(square.multiplied(by: wide))
-                Benchmark.consume(affine.multiplied(by: affine))
             }
+            Self.record("Matrix.multiplied(by:)", expected: 0) { Benchmark.consume(affine.multiplied(by: affine)) }
             Self.record("Matrix.inverted()", expected: 0) {
                 do { Benchmark.consume(try square.inverted()) } catch {}
                 do { Benchmark.consume(try affine.inverted()) } catch {}
@@ -97,9 +99,42 @@
             ]
             let three: InlineArray<3, Vector<2, Swift.Double>> = [Vector(x: 0, y: 0), Vector(x: 1, y: 0), Vector(x: 0, y: 1)]
             let moved: InlineArray<3, Vector<2, Swift.Double>> = [Vector(x: 2, y: 1), Vector(x: 3, y: 1), Vector(x: 2, y: 3)]
-            Self.record("Matrix.init(fitting:onto:)", expected: 0) {
+            Self.record("Matrix.init(fitting: InlineArray<4, Vector<2, Scalar>>, onto: InlineArray<4, Vector<2, Scalar>>)", expected: 0) {
                 do { Benchmark.consume(try Matrix<3, 3, Swift.Double>(fitting: sources, onto: targets)) } catch {}
+            }
+            Self.record("Matrix.init(fitting: InlineArray<Count, Vector<2, Scalar>>, onto: InlineArray<Count, Vector<2, Scalar>>)", expected: 0) {
                 do { Benchmark.consume(try Matrix<2, 3, Swift.Double>(fitting: three, onto: moved)) } catch {}
+            }
+        }
+
+        @Test
+        func `Matrix from a shear and a projection counted by hand`() {
+            do throws(Shear<2, Swift.Double>.Error) {
+                let shear = try Shear<2, Swift.Double>(target: .primary, source: .secondary, factor: 2)
+                Self.record("Matrix.init(_: Shear<Rows, Scalar>)", expected: 0) {
+                    Benchmark.consume(Matrix<2, 2, Swift.Double>(shear))
+                }
+                Self.record("Shear.matrix", expected: 0) { Benchmark.consume(shear.matrix) }
+            } catch {
+                Issue.record(error)
+            }
+            do throws(Projection<Swift.Double>.Error) {
+                let projection = try Projection<Swift.Double>(
+                    .orthographic,
+                    left: -1,
+                    right: 1,
+                    bottom: -1,
+                    top: 1,
+                    near: 1,
+                    far: 10,
+                    depth: .symmetric
+                )
+                Self.record("Matrix.init(_: Projection<Scalar>)", expected: 0) {
+                    Benchmark.consume(Matrix<4, 4, Swift.Double>(projection))
+                }
+                Self.record("Projection.matrix", expected: 0) { Benchmark.consume(projection.matrix) }
+            } catch {
+                Issue.record(error)
             }
         }
 
