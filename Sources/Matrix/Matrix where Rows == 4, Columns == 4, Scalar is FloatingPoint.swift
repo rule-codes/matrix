@@ -15,7 +15,7 @@ extension Matrix where Rows == 4, Columns == 4, Scalar: FloatingPoint {
         let sight = target - eye
         let forward = try normalized(sight)
         let across = forward.cross(try normalized(up))
-        guard !Self.isRounding(size(across), of: 1 + (size(target) + size(eye)) / size(sight)) else { throw .singular }
+        guard !Self.isRounding(size(across), of: Scalar(1) + (size(target) + size(eye)) / size(sight)) else { throw .singular }
         let right = try normalized(across)
         let above = right.cross(forward)
         let turn = Matrix<3, 3, Scalar>(

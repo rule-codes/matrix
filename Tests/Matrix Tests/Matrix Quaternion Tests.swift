@@ -34,6 +34,10 @@
             turn(3.1, 0.1, 0.2, 1),
             turn(Double.pi, 0, 0, 1),
             turn(Double.pi, 1, 1, 0),
+            turn(Double.pi, 1e-6, 1, 0),
+            turn(4, 1, 0, 0),
+            turn(4, 0, 1, 0),
+            turn(4, 0, 0, 1),
         ]
     }
 

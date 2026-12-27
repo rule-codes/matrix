@@ -24,8 +24,9 @@ extension Matrix where Scalar: FloatingPoint {
     @inlinable
     public var singular: Singular {
         var largest: Scalar = .zero
-        for row in (0..<Rows) {
-            for column in (0..<Columns) { largest = Swift.max(largest, rows[row][column].magnitude) }
+        for row in rows.indices {
+            let line = rows[row]
+            for column in line.indices { largest = Swift.max(largest, line[column].magnitude) }
         }
         guard largest > .zero, isFinite else {
             return Singular(values: Vector(repeating: largest), directions: .identity)
@@ -38,21 +39,23 @@ extension Matrix where Scalar: FloatingPoint {
         while !isSettled, sweeps < 64 {
             isSettled = true
             sweeps += 1
-            for first in (0..<Columns) {
-                for second in (0..<Columns) where second > first {
+            for first in directions.rows.indices {
+                for second in directions.rows.indices where second > first {
                     guard let tangent = images.tangent(first, second) else { continue }
                     isSettled = false
-                    images.turn(first, second, by: tangent)
-                    directions.turn(first, second, by: tangent)
+                    let cosine = 1 / (Scalar(1) + tangent * tangent).squareRoot()
+                    images.turn(first, second, cosine: cosine, sine: cosine * tangent)
+                    directions.turn(first, second, cosine: cosine, sine: cosine * tangent)
                 }
             }
         }
-        var lengths = InlineArray<Columns, Scalar> { Vector(images.rows[$0]).length }
-        for place in (0..<Columns) {
+        var lengths = InlineArray<Columns, Scalar>(repeating: .zero)
+        for place in Finite.Ordinal<Columns>.allCases { lengths[place] = Vector(images.rows[place]).length }
+        for place in Finite.Ordinal<Columns>.allCases {
             var longest = place
-            for other in (0..<Columns) where other > place && lengths[other] > lengths[longest] { longest = other }
-            lengths.swapAt(place, longest)
-            directions.rows.swapAt(place, longest)
+            for other in Finite.Ordinal<Columns>.allCases where other > place && lengths[other] > lengths[longest] { longest = other }
+            (lengths[place], lengths[longest]) = (lengths[longest], lengths[place])
+            (directions.rows[place], directions.rows[longest]) = (directions.rows[longest], directions.rows[place])
         }
         return Singular(
             values: Vector(lengths).map { Scalar(sign: .plus, exponent: exponent, significand: $0) },
@@ -62,23 +65,21 @@ extension Matrix where Scalar: FloatingPoint {
 
     @inlinable
     func tangent(_ first: Int, _ second: Int) -> Scalar? {
-        let (left, right) = (Vector(rows[first]), Vector(rows[second]))
+        let (left, right) = (Vector(line(first)), Vector(line(second)))
         let shared = left.dot(right)
         let (leading, trailing) = (left.dot(left), right.dot(right))
         guard shared.magnitude > Scalar(Columns) * .ulpOfOne * leading.squareRoot() * trailing.squareRoot() else { return nil }
-        let slope = (trailing - leading) / (2 * shared)
-        let size = 1 / (slope.magnitude + (1 + slope * slope).squareRoot())
+        let slope = (trailing - leading) / (Scalar(2) * shared)
+        let size = 1 / (slope.magnitude + (Scalar(1) + slope * slope).squareRoot())
         return slope < .zero ? -size : size
     }
 
     @inlinable
-    mutating func turn(_ first: Int, _ second: Int, by tangent: Scalar) {
-        let cosine = 1 / (1 + tangent * tangent).squareRoot()
-        let sine = cosine * tangent
-        for column in (0..<Columns) {
-            let (left, right) = (rows[first][column], rows[second][column])
-            rows[first][column] = cosine * left - sine * right
-            rows[second][column] = sine * left + cosine * right
+    mutating func turn(_ first: Int, _ second: Int, cosine: Scalar, sine: Scalar) {
+        for column in line(first).indices {
+            let (left, right) = (entry(first, column), entry(second, column))
+            put(cosine * left - sine * right, first, column)
+            put(sine * left + cosine * right, second, column)
         }
     }
 }

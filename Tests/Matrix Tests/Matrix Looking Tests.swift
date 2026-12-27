@@ -58,6 +58,11 @@ extension `Matrix Tests` {
             }
         }
 
+        @Test func `An eye whose distance is too large for the scalar is refused`() {
+            let eye = Vector<3, Double>(repeating: .greatestFiniteMagnitude)
+            #expect(throws: Map.Error.singular) { try Map.looking(at: .zero, from: eye, up: Vector(x: 0, y: 1, z: 0)) }
+        }
+
         @Test func `Up along the line of sight is refused after rounding too`() {
             let sights: [Vector<3, Double>] = [Vector(x: 1, y: 2, z: 3), Vector(x: -0.7, y: 0.1, z: 0.3), Vector(x: 1e3, y: 7, z: -11)]
             for sight in sights {

@@ -15,7 +15,6 @@
             let plane = Matrix<3, 3, Swift.Double>(affine)
             let flat = Vector<2, Swift.Double>(x: 1, y: 2)
             let spatial = Vector<3, Swift.Double>(x: 1, y: 2, z: 3)
-            let integers = Vector<2, Swift.Int>(x: 1, y: 2)
             Self.record("Matrix.+(_:_:)", expected: 0) { Benchmark.consume(square + other) }
             Self.record("Matrix.-(_:_:)", expected: 0) { Benchmark.consume(square - other) }
             Self.record("Matrix.==(_:_:)", expected: 0) { Benchmark.consume(square == other) }
@@ -47,7 +46,6 @@
             Self.record("Matrix.applied(to:)", expected: 0) {
                 Benchmark.consume(wide.applied(to: spatial))
                 Benchmark.consume(affine.applied(to: flat))
-                Benchmark.consume(Matrix<2, 3, Swift.Int>.translation(integers).applied(to: integers))
             }
             Self.record("Matrix.multiplied(by: Matrix<Columns, OtherColumns, Scalar>)", expected: 0) {
                 Benchmark.consume(square.multiplied(by: wide))

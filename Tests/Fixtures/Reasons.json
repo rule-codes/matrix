@@ -1,0 +1,163 @@
+[
+  {
+    "place": "Sources/Matrix/Matrix where Rows == 2, Columns == 3, Scalar is FloatingPoint.swift init index",
+    "digest": "c7ef2b941ecbbc16-a97fdf6c057a0cd5",
+    "claim": "safe",
+    "reason": "The loop runs over sources.indices. The signature gives sources and targets the same type InlineArray<Count, Vector<2, Scalar>>, so each index of one is an index of the other.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix where Rows == 2, Columns == 3, Scalar is FloatingPoint.swift init call",
+    "digest": "c0f4a1ecb25ef924-a97fdf6c057a0cd5",
+    "claim": "safe",
+    "reason": "The extension of Matrix that holds this function is constrained to Scalar: FloatingPoint. The difference of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix where Rows == 2, Columns == 3, Scalar is FloatingPoint.swift init call",
+    "digest": "fd1eb893a5cde947-a97fdf6c057a0cd5",
+    "claim": "safe",
+    "reason": "The extension of Matrix that holds this function is constrained to Scalar: FloatingPoint. The difference of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix where Rows == 2, Columns == 3, Scalar is FloatingPoint.swift init index",
+    "digest": "44d2cddfb4facbc2-a97fdf6c057a0cd5",
+    "claim": "safe",
+    "reason": "The loop runs over sources.indices. The signature gives sources and targets the same type InlineArray<Count, Vector<2, Scalar>>, so each index of one is an index of the other.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix where Rows == 2, Columns == 3, Scalar is FloatingPoint.swift init call",
+    "digest": "ea6c69b7ccb54584-a97fdf6c057a0cd5",
+    "claim": "safe",
+    "reason": "The extension of Matrix that holds this function is constrained to Scalar: FloatingPoint. The difference of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix where Rows == 3, Columns == 3, Scalar is FloatingPoint.swift areOnOneLine call",
+    "digest": "c843a819738304e3-eef8133a46623cd2",
+    "claim": "safe",
+    "reason": "The extension of Matrix that holds this function is constrained to Scalar: FloatingPoint. The difference of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix where Rows == 3, Columns == 3, Scalar is FloatingPoint.swift areOnOneLine call",
+    "digest": "0e0dd5f9f43b3497-eef8133a46623cd2",
+    "claim": "safe",
+    "reason": "The extension of Matrix that holds this function is constrained to Scalar: FloatingPoint. The difference of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix where Rows == 4, Columns == 4, Scalar is FloatingPoint.swift looking call",
+    "digest": "1432c12eefe0a32d-9347705d6632452a",
+    "claim": "safe",
+    "reason": "The extension of Matrix that holds this function is constrained to Scalar: FloatingPoint. The difference of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix where Rows == 4, Columns == 4, Scalar is FloatingPoint.swift looking call",
+    "digest": "94c3fc56b1fec10b-9347705d6632452a",
+    "claim": "safe",
+    "reason": "The extension of Matrix that holds this function is constrained to Scalar: FloatingPoint. The cross product of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix where Rows == 4, Columns == 4, Scalar is FloatingPoint.swift looking call",
+    "digest": "2507aca1839ab603-9347705d6632452a",
+    "claim": "safe",
+    "reason": "The extension of Matrix that holds this function is constrained to Scalar: FloatingPoint. The cross product of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix.Rigid.swift applied call",
+    "digest": "1490108a1647158a-5a41a059eea93d66",
+    "claim": "safe",
+    "reason": "The type Matrix.Rigid is declared in an extension of Matrix for Scalar: FloatingPoint. The sum of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix.Rigid.swift inverse call",
+    "digest": "de6341c9e6bf8acf-c7b58eb6cf084d0c",
+    "claim": "safe",
+    "reason": "The type Matrix.Rigid is declared in an extension of Matrix for Scalar: FloatingPoint. The difference of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix.Rigid.swift followed call",
+    "digest": "7bdfbf1d0015be67-bb15e90956c196c9",
+    "claim": "safe",
+    "reason": "The type Matrix.Rigid is declared in an extension of Matrix for Scalar: FloatingPoint. The sum of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix.Singular.swift tangent call",
+    "digest": "028ccab3add0213d-b1573526d6d17a08",
+    "claim": "safe",
+    "reason": "The extension of Matrix that holds this function is constrained to Scalar: FloatingPoint. The dot product of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix.Singular.swift tangent call",
+    "digest": "dd3126c0b88ff17b-b1573526d6d17a08",
+    "claim": "safe",
+    "reason": "The extension of Matrix that holds this function is constrained to Scalar: FloatingPoint. The dot product of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix.Singular.swift tangent call",
+    "digest": "2006a639d0e79e52-b1573526d6d17a08",
+    "claim": "safe",
+    "reason": "The extension of Matrix that holds this function is constrained to Scalar: FloatingPoint. The dot product of vectors stops only where an integer scalar overflows; a floating-point sum or product that is too large is infinite.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix.swift entry index",
+    "digest": "8233bbdee35c9804-42083fea2e286b97",
+    "claim": "safe",
+    "reason": "entry, put and line are not public. Their callers take a row from the indices of rows, from the closure of an InlineArray of Rows, or from the indices of a vector or array of that count, and a column in the same way for Columns; the affine applied(to:) names the columns 0, 1 and 2 of 3. Matrix.turn passes on rows that singular takes from the indices of its square directions, or that init(_: Rotation) tests with rows.indices.contains.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix.swift entry index",
+    "digest": "77cb095a0770d596-42083fea2e286b97",
+    "claim": "safe",
+    "reason": "entry, put and line are not public. Their callers take a row from the indices of rows, from the closure of an InlineArray of Rows, or from the indices of a vector or array of that count, and a column in the same way for Columns; the affine applied(to:) names the columns 0, 1 and 2 of 3. Matrix.turn passes on rows that singular takes from the indices of its square directions, or that init(_: Rotation) tests with rows.indices.contains.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix.swift put index",
+    "digest": "309b7c02b7c2a0c4-b82535843877553b",
+    "claim": "safe",
+    "reason": "put is not public. Its callers take row and column from the indices of an array of that count (identity, +, -, interpolated(to:at:), triangular(adding:), inverted(by:), init(_: Scale)), or test both with rows.indices.contains (init(_: Shear), and init(_: Rotation) through turn); singular hands turn the indices of its square directions, and the columns there are line(first).indices.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix.swift put index",
+    "digest": "f7f8bc1a425309d1-b82535843877553b",
+    "claim": "safe",
+    "reason": "put is not public. Its callers take row and column from the indices of an array of that count (identity, +, -, interpolated(to:at:), triangular(adding:), inverted(by:), init(_: Scale)), or test both with rows.indices.contains (init(_: Shear), and init(_: Rotation) through turn); singular hands turn the indices of its square directions, and the columns there are line(first).indices.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix.swift line index",
+    "digest": "0ee1ac21393c1e3c-8af4c18d034db54d",
+    "claim": "safe",
+    "reason": "line is not public. Its callers take the row from rows.indices (isFinite, +, -, interpolated(to:at:)), from the indices of the square directions, whose count Columns is the row count of images (singular, through tangent and turn), or test it with rows.indices.contains (init(_: Rotation), through turn).",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix.swift + arithmetic",
+    "digest": "eba8e682fcf880a7-1c19e667d13a069e",
+    "claim": "precondition",
+    "reason": "AdditiveArithmetic fixes the signature of +, which can neither throw nor return nothing. It adds entry by entry with the + of Scalar and stops only where that stops: for an integer scalar when a sum is past its largest or smallest number. A floating-point scalar never stops.",
+    "writer": 9727
+  },
+  {
+    "place": "Sources/Matrix/Matrix.swift - arithmetic",
+    "digest": "3abf5cfbc001f6b0-1c19e667d13a069e",
+    "claim": "precondition",
+    "reason": "AdditiveArithmetic fixes the signature of -, which can neither throw nor return nothing. It subtracts entry by entry with the - of Scalar and stops only where that stops: for an integer scalar when a difference is past its largest or smallest number. A floating-point scalar never stops.",
+    "writer": 9727
+  }
+]

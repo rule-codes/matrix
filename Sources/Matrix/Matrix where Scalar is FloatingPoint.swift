@@ -1,22 +1,52 @@
 extension Matrix where Scalar: FloatingPoint {
 
     @inlinable
-    public func interpolated(to other: Self, at share: Scalar) -> Self {
-        Self(
-            rows: InlineArray { row in
-                InlineArray { column in rows[row][column] + share * (other.rows[row][column] - rows[row][column]) }
+    public func applied(to vector: Vector<Columns, Scalar>) -> Vector<Rows, Scalar> {
+        Vector<Rows, Scalar>(
+            InlineArray { row in
+                var result: Scalar = .zero
+                for column in vector.components.indices { result += entry(row, column) * vector.components[column] }
+                return result
             }
         )
     }
 
     @inlinable
+    public func multiplied<let OtherColumns: Int>(
+        by other: Matrix<Columns, OtherColumns, Scalar>
+    ) -> Matrix<Rows, OtherColumns, Scalar> {
+        Matrix<Rows, OtherColumns, Scalar>(
+            rows: InlineArray { row in
+                InlineArray { column in
+                    var result: Scalar = .zero
+                    for inner in other.rows.indices { result += entry(row, inner) * other.entry(inner, column) }
+                    return result
+                }
+            }
+        )
+    }
+
+    @inlinable
+    public func interpolated(to other: Self, at share: Scalar) -> Self {
+        var result = self
+        for row in result.rows.indices {
+            for column in result.line(row).indices {
+                result.put(entry(row, column) + share * (other.entry(row, column) - entry(row, column)), row, column)
+            }
+        }
+        return result
+    }
+
+    @inlinable
     static func isRounding(_ value: Scalar, of size: Scalar) -> Bool {
-        !(value.magnitude > size * 16 * .ulpOfOne)
+        !(value.magnitude > size * Scalar(16) * .ulpOfOne)
     }
 
     @inlinable
     var isFinite: Bool {
-        (0..<Rows).allSatisfy { row in (0..<Columns).allSatisfy { column in rows[row][column].isFinite } }
+        rows.indices.allSatisfy { row in
+            line(row).indices.allSatisfy { column in entry(row, column).isFinite }
+        }
     }
 }
 
@@ -29,37 +59,43 @@ extension Matrix where Rows == Columns, Scalar: FloatingPoint {
         guard isFinite else { throw .singular }
         var heights = InlineArray<Rows, Scalar.Exponent>(repeating: 0)
         var widths = InlineArray<Rows, Scalar.Exponent>(repeating: 0)
-        for row in (0..<Rows) {
+        for row in heights.indices {
             var largest: Scalar = .zero
-            for column in (0..<Rows) { largest = Swift.max(largest, rows[row][column].magnitude) }
+            for column in widths.indices { largest = Swift.max(largest, entry(row, column).magnitude) }
             guard largest > .zero else { throw .singular }
             heights[row] = largest.exponent
         }
-        for column in (0..<Rows) {
+        for column in widths.indices {
             var width: Scalar.Exponent?
-            for row in (0..<Rows) where rows[row][column] != .zero {
-                let exponent = rows[row][column].exponent - heights[row]
+            for row in heights.indices where entry(row, column) != .zero {
+                let exponent = entry(row, column).exponent - heights[row]
                 width = Swift.max(width ?? exponent, exponent)
             }
             guard let width else { throw .singular }
             widths[column] = width
         }
         var balanced = self
-        for row in (0..<Rows) {
-            for column in (0..<Rows) {
-                balanced.rows[row][column] = Scalar(sign: .plus, exponent: -heights[row] - widths[column], significand: rows[row][column])
+        for row in heights.indices {
+            for column in widths.indices {
+                let value = Scalar(
+                    sign: .plus,
+                    exponent: -heights[row] - widths[column],
+                    significand: entry(row, column)
+                )
+                balanced.put(value, row, column)
             }
         }
         let (adjugate, determinant, size) = divided(balanced)
         guard !Self.isRounding(determinant, of: size) else { throw .singular }
         var result = adjugate
-        for row in (0..<Rows) {
-            for column in (0..<Rows) {
-                result.rows[row][column] = Scalar(
+        for row in widths.indices {
+            for column in heights.indices {
+                let value = Scalar(
                     sign: .plus,
                     exponent: -widths[row] - heights[column],
-                    significand: adjugate.rows[row][column] / determinant
+                    significand: adjugate.entry(row, column) / determinant
                 )
+                result.put(value, row, column)
             }
         }
         guard result.isFinite else { throw .singular }

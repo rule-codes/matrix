@@ -1,6 +1,13 @@
 extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
 
     @inlinable
+    public var determinant: Scalar {
+        self[0, 0] * (self[1, 1] * self[2, 2] - self[1, 2] * self[2, 1])
+            - self[0, 1] * (self[1, 0] * self[2, 2] - self[1, 2] * self[2, 0])
+            + self[0, 2] * (self[1, 0] * self[2, 1] - self[1, 1] * self[2, 0])
+    }
+
+    @inlinable
     public init(_ affine: Matrix<2, 3, Scalar>) {
         self.init(
             rows: [
@@ -17,13 +24,14 @@ extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
             var adjugate = Self(repeating: .zero)
             var size: Scalar = .zero
             for row in (0..<3) {
-                let (top, bottom) = (row == 0 ? 1 : 0, row == 2 ? 1 : 2)
+                let below = (row + 1) % 3
+                let last = (row + 2) % 3
                 for column in (0..<3) {
-                    let (left, right) = (column == 0 ? 1 : 0, column == 2 ? 1 : 2)
-                    let falling = matrix.rows[top][left] * matrix.rows[bottom][right]
-                    let rising = matrix.rows[top][right] * matrix.rows[bottom][left]
-                    let cofactor = falling - rising
-                    adjugate.rows[column][row] = (row + column) % 2 == 0 ? cofactor : -cofactor
+                    let right = (column + 1) % 3
+                    let other = (column + 2) % 3
+                    let falling = matrix.rows[below][right] * matrix.rows[last][other]
+                    let rising = matrix.rows[below][other] * matrix.rows[last][right]
+                    adjugate.rows[column][row] = falling - rising
                     if row == 0 { size += matrix.rows[0][column].magnitude * (falling.magnitude + rising.magnitude) }
                 }
             }
@@ -34,11 +42,13 @@ extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
     @inlinable
     public func isRotation(within tolerance: Scalar) -> Bool {
         let product = multiplied(by: transposed)
-        let orthonormal = (0..<9).allSatisfy { index in
-            let (row, column) = (index / 3, index % 3)
-            return abs(product.rows[row][column] - (row == column ? 1 : 0)) <= tolerance
+        for row in (0..<3) {
+            for column in (0..<3) {
+                let miss = product.rows[row][column] - (row == column ? 1 : 0)
+                guard miss.magnitude <= tolerance else { return false }
+            }
         }
-        return orthonormal && determinant > 0
+        return determinant > 0
     }
 
     @inlinable

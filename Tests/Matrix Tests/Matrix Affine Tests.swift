@@ -3,19 +3,19 @@ import Testing
 
 extension `Matrix Tests` {
     @Suite struct `A 2 × 3 matrix is an affine map of the plane` {
-        typealias Map = Matrix<2, 3, Int>
+        typealias Map = Matrix<2, 3, Double>
 
         static let turn = Map(rows: [[0, -1, 5], [1, 0, -2]])
         static let stretch = Map(rows: [[2, 3, 7], [0, -4, 1]])
 
         @Test func `Applying to a point is applying to its homogeneous column`() {
-            let point = Vector<2, Int>([3, 4])
+            let point = Vector<2, Double>([3, 4])
             #expect(Self.stretch.applied(to: point) == Vector([25, -15]))
-            #expect(Self.stretch.applied(to: point) == Self.stretch.applied(to: Vector<3, Int>([3, 4, 1])))
+            #expect(Self.stretch.applied(to: point) == Self.stretch.applied(to: Vector<3, Double>([3, 4, 1])))
         }
 
         @Test func `The product applies its right operand first`() {
-            let point = Vector<2, Int>([3, 4])
+            let point = Vector<2, Double>([3, 4])
             let product = Self.turn.multiplied(by: Self.stretch)
             #expect(product == Map(rows: [[0, 4, 4], [2, 3, 5]]))
             #expect(product.applied(to: point) == Self.turn.applied(to: Self.stretch.applied(to: point)))
@@ -23,8 +23,8 @@ extension `Matrix Tests` {
         }
 
         @Test func `The product is the top of the homogeneous 3 × 3 product`() {
-            let left = Matrix<3, 3, Int>(rows: [[0, -1, 5], [1, 0, -2], [0, 0, 1]])
-            let right = Matrix<3, 3, Int>(rows: [[2, 3, 7], [0, -4, 1], [0, 0, 1]])
+            let left = Matrix<3, 3, Double>(rows: [[0, -1, 5], [1, 0, -2], [0, 0, 1]])
+            let right = Matrix<3, 3, Double>(rows: [[2, 3, 7], [0, -4, 1], [0, 0, 1]])
             let full = left.multiplied(by: right)
             let product = Self.turn.multiplied(by: Self.stretch)
             for row in (0..<2) {
@@ -48,14 +48,14 @@ extension `Matrix Tests` {
         }
 
         @Test func `Linear part and translation rebuild the map`() {
-            #expect(Self.stretch.linear == Matrix<2, 2, Int>(rows: [[2, 3], [0, -4]]))
+            #expect(Self.stretch.linear == Matrix<2, 2, Double>(rows: [[2, 3], [0, -4]]))
             #expect(Self.stretch.translation == Vector([7, 1]))
             #expect(Map(linear: Self.stretch.linear, translation: Self.stretch.translation) == Self.stretch)
             #expect(Map(linear: Self.stretch.linear) == Map(rows: [[2, 3, 0], [0, -4, 0]]))
         }
 
         @Test func `A linear map about a point keeps that point where it is`() {
-            let center = Vector<2, Int>([3, -2])
+            let center = Vector<2, Double>([3, -2])
             let map = Map(linear: Self.stretch.linear, about: center)
             #expect(map.applied(to: center) == center)
             #expect(map.linear == Self.stretch.linear)
@@ -176,6 +176,26 @@ extension `Matrix Tests` {
             }
         }
 
+        @Test func `A row or a column of zeros is the singular failure`() {
+            #expect(throws: Matrix<2, 2, Double>.Error.singular) { try Matrix<2, 2, Double>(rows: [[0, 0], [1, 1]]).inverted() }
+            #expect(throws: Matrix<2, 2, Double>.Error.singular) { try Matrix<2, 2, Double>(rows: [[1, 0], [1, 0]]).inverted() }
+        }
+
+        @Test func `An inverse too large for the scalar is the singular failure`() {
+            let tiny = Matrix<2, 2, Double>(rows: [[0x1p-1070, 0], [0, 1]])
+            #expect(throws: Matrix<2, 2, Double>.Error.singular) { try tiny.inverted() }
+            let far = Matrix<2, 3, Double>(rows: [[1e-200, 0, 1e200], [0, 1, 0]])
+            #expect(throws: Matrix<2, 3, Double>.Error.singular) { try far.inverted() }
+        }
+
+        @Test func `A determinant of one rounding step is the singular failure in any block of the matrix`() {
+            let step = 1 + Double.ulpOfOne
+            let last = Matrix<3, 3, Double>(rows: [[1, 0, 0], [0, 1, 1], [0, 1, step]])
+            #expect(throws: Matrix<3, 3, Double>.Error.singular) { try last.inverted() }
+            let first = Matrix<3, 3, Double>(rows: [[1, 1, 0], [1, step, 0], [0, 0, 1]])
+            #expect(throws: Matrix<3, 3, Double>.Error.singular) { try first.inverted() }
+        }
+
         @Test func `A nearly singular matrix still inverts`() throws {
             let thin = Matrix<2, 2, Double>(rows: [[1, 0], [0, 0x1p-1000]])
             #expect(try thin.inverted() == Matrix<2, 2, Double>(rows: [[1, 0], [0, 0x1p1000]]))
@@ -186,11 +206,11 @@ extension `Matrix Tests` {
 extension `Matrix Tests` {
     @Suite struct `The square identity has ones on its diagonal only` {
         @Test func `Identity is neutral for the product`() {
-            let matrix = Matrix<3, 3, Int>(rows: [[1, 2, 3], [4, 5, 6], [7, 8, 9]])
-            #expect(Matrix<3, 3, Int>.identity == Matrix(rows: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]))
+            let matrix = Matrix<3, 3, Double>(rows: [[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+            #expect(Matrix<3, 3, Double>.identity == Matrix(rows: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]))
             #expect(matrix.multiplied(by: .identity) == matrix)
-            #expect(Matrix<3, 3, Int>.identity.multiplied(by: matrix) == matrix)
-            #expect(Matrix<0, 0, Int>.identity == .zero)
+            #expect(Matrix<3, 3, Double>.identity.multiplied(by: matrix) == matrix)
+            #expect(Matrix<0, 0, Double>.identity == .zero)
         }
     }
 }
@@ -272,6 +292,11 @@ extension `Matrix Tests` {
             #expect(Self.near(try Map(fitting: sources, onto: Self.quadrilateral), fit.multiplied(by: back), within: 1e-11))
         }
 
+        @Test func `Targets whose sum is too large for the scalar are the singular failure`() {
+            let far: InlineArray<4, Point> = InlineArray(repeating: Point([.greatestFiniteMagnitude, 0]))
+            #expect(throws: Map.Error.singular) { try Map(fitting: Self.square, onto: far) }
+        }
+
         @Test func `Sources on one line, or none, are the singular failure`() {
             let line: InlineArray<4, Point> = [Point([0, 0]), Point([1, 1]), Point([2, 2]), Point([3, 3])]
             #expect(throws: Map.Error.singular) { try Map(fitting: line, onto: Self.quadrilateral) }
@@ -283,6 +308,8 @@ extension `Matrix Tests` {
             }
             let coincident: InlineArray<4, Point> = [Point([1, 2]), Point([1, 2]), Point([1, 2]), Point([1, 2])]
             #expect(throws: Map.Error.singular) { try Map(fitting: coincident, onto: Self.quadrilateral) }
+            let thin: InlineArray<3, Point> = [Point([0, 0]), Point([1, 1]), Point([2, 2 + 0x1p-26])]
+            #expect(throws: Map.Error.singular) { try Map(fitting: thin, onto: thin) }
             let none: InlineArray<0, Point> = []
             #expect(throws: Map.Error.singular) { try Map(fitting: none, onto: none) }
         }

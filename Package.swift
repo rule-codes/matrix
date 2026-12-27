@@ -17,7 +17,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/angle", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/finite", branch: "main"),
         .package(url: "https://github.com/rule-codes/projection", branch: "main"),
         .package(url: "https://github.com/rule-codes/quaternion", branch: "main"),
         .package(url: "https://github.com/rule-codes/rotation", branch: "main"),
@@ -30,7 +30,7 @@ let package = Package(
         .target(
             name: "Matrix",
             dependencies: [
-                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Finite", package: "finite"),
                 .product(name: "Projection", package: "projection", condition: .when(traits: ["Projection"])),
                 .product(name: "Quaternion", package: "quaternion", condition: .when(traits: ["Quaternion"])),
                 .product(name: "Rotation", package: "rotation", condition: .when(traits: ["Rotation"])),

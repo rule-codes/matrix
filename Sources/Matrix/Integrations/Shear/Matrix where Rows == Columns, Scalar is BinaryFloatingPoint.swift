@@ -6,7 +6,8 @@
         @inlinable
         public init(_ shear: Shear<Rows, Scalar>) {
             self = .identity
-            rows[shear.target.underlying][shear.source.underlying] = shear.factor.value
+            let (row, column) = (shear.target.underlying, shear.source.underlying)
+            if rows.indices.contains(row), rows.indices.contains(column) { put(shear.factor.value, row, column) }
         }
     }
 #endif

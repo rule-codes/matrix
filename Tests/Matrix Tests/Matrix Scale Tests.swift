@@ -8,7 +8,7 @@
     extension `Matrix Scale Tests` {
         @Suite struct `Scale matrix representation` {
             @Test func `Integer factors form a diagonal matrix and scale each coordinate`() {
-                let scale = Scale<3, Int>(x: 2, y: -3, z: 0)
+                let scale = Scale<3, Double>(x: 2, y: -3, z: 0)
                 let matrix = Matrix(scale)
                 #expect(matrix.applied(to: Vector(x: 4, y: 5, z: 6)) == Vector(x: 8, y: -15, z: 0))
                 for row in (0..<3) {

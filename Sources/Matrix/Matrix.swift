@@ -1,5 +1,4 @@
-public import Ordinal
-public import Vector
+public import Finite
 
 public struct Matrix<let Rows: Int, let Columns: Int, Scalar> {
     public var rows: InlineArray<Rows, InlineArray<Columns, Scalar>>
@@ -11,34 +10,6 @@ public struct Matrix<let Rows: Int, let Columns: Int, Scalar> {
 }
 
 extension Matrix: Swift::Sendable where Scalar: Swift::Sendable {}
-
-extension Matrix where Scalar: Numeric {
-    @inlinable
-    public func applied(to vector: Vector<Columns, Scalar>) -> Vector<Rows, Scalar> {
-        Vector<Rows, Scalar>(
-            InlineArray { row in
-                var result: Scalar = .zero
-                for column in (0..<Columns) { result += rows[row][column] * vector.components[column] }
-                return result
-            }
-        )
-    }
-
-    @inlinable
-    public func multiplied<let OtherColumns: Int>(
-        by other: Matrix<Columns, OtherColumns, Scalar>
-    ) -> Matrix<Rows, OtherColumns, Scalar> {
-        Matrix<Rows, OtherColumns, Scalar>(
-            rows: InlineArray { row in
-                InlineArray { column in
-                    var result: Scalar = .zero
-                    for inner in (0..<Columns) { result += rows[row][inner] * other.rows[inner][column] }
-                    return result
-                }
-            }
-        )
-    }
-}
 
 extension Matrix {
     @inlinable
@@ -54,7 +25,7 @@ extension Matrix {
         _ transform: (Scalar) throws(E) -> Result
     ) throws(E) -> Matrix<Rows, Columns, Result> {
         let result: InlineArray<Rows, InlineArray<Columns, Result>> = try InlineArray { row throws(E) in
-            try InlineArray { column throws(E) in try transform(rows[row][column]) }
+            try InlineArray { column throws(E) in try transform(entry(row, column)) }
         }
         return Matrix<Rows, Columns, Result>(rows: result)
     }
@@ -63,16 +34,28 @@ extension Matrix {
 extension Matrix {
 
     @inlinable
-    public subscript(row: Ordinal, column: Ordinal) -> Scalar {
-        get { rows[unchecked: row][unchecked: column] }
-        set { rows[unchecked: row][unchecked: column] = newValue }
+    public subscript(row: Finite.Ordinal<Rows>, column: Finite.Ordinal<Columns>) -> Scalar {
+        get { rows[row][column] }
+        set { rows[row][column] = newValue }
     }
+
+    @inlinable
+    @inline(always)
+    func entry(_ row: Int, _ column: Int) -> Scalar { rows[row][column] }
+
+    @inlinable
+    @inline(always)
+    mutating func put(_ entry: Scalar, _ row: Int, _ column: Int) { rows[row][column] = entry }
+
+    @inlinable
+    @inline(always)
+    func line(_ row: Int) -> InlineArray<Columns, Scalar> { rows[row] }
 
     @inlinable
     public var transposed: Matrix<Columns, Rows, Scalar> {
         Matrix<Columns, Rows, Scalar>(
             rows: InlineArray { column in
-                InlineArray { row in rows[row][column] }
+                InlineArray { row in entry(row, column) }
             }
         )
     }
@@ -83,28 +66,39 @@ extension Matrix: Swift::AdditiveArithmetic where Scalar: Swift::AdditiveArithme
     public static var zero: Self { Self(repeating: .zero) }
     @inlinable
     public static func + (lhs: Self, rhs: Self) -> Self {
-        Self(rows: InlineArray { row in InlineArray { column in lhs.rows[row][column] + rhs.rows[row][column] } })
+        var result = lhs
+        for row in result.rows.indices {
+            for column in result.line(row).indices { result.put(lhs.entry(row, column) + rhs.entry(row, column), row, column) }
+        }
+        return result
     }
     @inlinable
     public static func - (lhs: Self, rhs: Self) -> Self {
-        Self(rows: InlineArray { row in InlineArray { column in lhs.rows[row][column] - rhs.rows[row][column] } })
+        var result = lhs
+        for row in result.rows.indices {
+            for column in result.line(row).indices { result.put(lhs.entry(row, column) - rhs.entry(row, column), row, column) }
+        }
+        return result
     }
 }
 
 extension Matrix: Swift::Equatable where Scalar: Swift::Equatable {
     @inlinable
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        (0..<Rows).allSatisfy { row in
-            (0..<Columns).allSatisfy { column in lhs.rows[row][column] == rhs.rows[row][column] }
+        for row in lhs.rows.indices {
+            let line = lhs.rows[row]
+            for column in line.indices where line[column] != rhs.entry(row, column) { return false }
         }
+        return true
     }
 }
 
 extension Matrix: Swift::Hashable where Scalar: Swift::Hashable {
     @inlinable
     public func hash(into hasher: inout Hasher) {
-        for row in (0..<Rows) {
-            for column in (0..<Columns) { hasher.combine(rows[row][column]) }
+        for row in rows.indices {
+            let line = rows[row]
+            for column in line.indices { hasher.combine(line[column]) }
         }
     }
 }

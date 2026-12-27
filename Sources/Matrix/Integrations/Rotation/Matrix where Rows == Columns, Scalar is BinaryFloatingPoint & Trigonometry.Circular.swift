@@ -8,16 +8,10 @@
         public init(_ rotation: Rotation<Rows, Scalar>) {
             self = .identity
             for plane in rotation.planes {
-                let first = plane.first.underlying
-                let second = plane.second.underlying
-                let sine = Scalar.sin(plane.angle.underlying)
-                let cosine = Scalar.cos(plane.angle.underlying)
-
-                for column in (0..<Columns) {
-                    let a = rows[first][column]
-                    let b = rows[second][column]
-                    rows[first][column] = cosine * a - sine * b
-                    rows[second][column] = sine * a + cosine * b
+                let angle = plane.angle.underlying
+                let (first, second) = (plane.first.underlying, plane.second.underlying)
+                if rows.indices.contains(first), rows.indices.contains(second) {
+                    turn(first, second, cosine: Scalar.cos(angle), sine: Scalar.sin(angle))
                 }
             }
         }

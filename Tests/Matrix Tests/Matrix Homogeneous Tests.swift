@@ -3,10 +3,10 @@ import Testing
 
 extension `Matrix Tests` {
     @Suite struct `A 4 × 4 matrix moves homogeneous points of space` {
-        typealias Map = Matrix<4, 4, Int>
+        typealias Map = Matrix<4, 4, Double>
 
         @Test func `A linear part and a translation fill the top three rows`() {
-            let linear = Matrix<3, 3, Int>(rows: [[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+            let linear = Matrix<3, 3, Double>(rows: [[1, 2, 3], [4, 5, 6], [7, 8, 9]])
             let map = Map(linear: linear, translation: Vector([10, 11, 12]))
             #expect(map == Map(rows: [[1, 2, 3, 10], [4, 5, 6, 11], [7, 8, 9, 12], [0, 0, 0, 1]]))
             #expect(Map(linear: .identity) == .identity)
@@ -28,12 +28,12 @@ extension `Matrix Tests` {
 
         @Test func `The affine part is read back, and only from a map that is affine`() {
             let map = Map(linear: Matrix(rows: [[1, 2, 3], [4, 5, 6], [7, 8, 9]]), translation: Vector([10, 11, 12]))
-            let affine = Matrix<3, 4, Int>(map)
-            #expect(affine?.linear == Matrix<3, 3, Int>(rows: [[1, 2, 3], [4, 5, 6], [7, 8, 9]]))
+            let affine = Matrix<3, 4, Double>(map)
+            #expect(affine?.linear == Matrix<3, 3, Double>(rows: [[1, 2, 3], [4, 5, 6], [7, 8, 9]]))
             #expect(affine?.translation == Vector([10, 11, 12]))
             var perspective = map
             perspective.rows[3] = [0, 0, -1, 0]
-            #expect(Matrix<3, 4, Int>(perspective) == nil)
+            #expect(Matrix<3, 4, Double>(perspective) == nil)
         }
     }
 }

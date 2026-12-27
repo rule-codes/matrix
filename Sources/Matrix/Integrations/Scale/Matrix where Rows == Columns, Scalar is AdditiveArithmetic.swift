@@ -6,7 +6,7 @@
         @inlinable
         public init(_ scale: Scale<Rows, Scalar>) {
             self.init(repeating: .zero)
-            for index in (0..<Rows) { rows[index][index] = scale.factors[index] }
+            for index in scale.factors.indices { put(scale.factors[index], index, index) }
         }
     }
 #endif

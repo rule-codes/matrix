@@ -77,6 +77,15 @@ extension `Matrix Tests` {
             #expect(horizon.projected(Vector([.nan, 0])) == nil)
             #expect(Map(rows: [[0, 0, 0], [0, 0, 0], [0, 0, 0]]).projected(.zero) == nil)
             #expect(horizon.projected(Vector([1, 0.3])) == Vector([1, 0.3]))
+            #expect(Map(rows: [[1e200, 0, 0], [0, 1, 0], [0, 0, 1e-200]]).projected(Vector([1, 0])) == nil)
+            #expect(Map(rows: [[1, 0, 0], [0, 1e200, 0], [0, 0, 1e-200]]).projected(Vector([0, 1])) == nil)
+        }
+
+        @Test func `A fit whose entries are too large for the scalar fits nothing`() {
+            func corners(_ size: Double) -> InlineArray<4, Vector<2, Double>> {
+                [Vector([0, 0]), Vector([size, 0]), Vector([size, size]), Vector([0, size])]
+            }
+            #expect(throws: Map.Error.singular) { try Map(fitting: corners(0x1p-530), onto: corners(0x1p505)) }
         }
 
         @Test func `The affine part is read back, and only from a map that is affine`() {
