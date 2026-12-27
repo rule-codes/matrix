@@ -65,7 +65,7 @@ extension Matrix where Rows == 3, Columns == 3, Scalar: FloatingPoint {
     @inlinable
     static func areOnOneLine(_ a: Vector<2, Scalar>, _ b: Vector<2, Scalar>, _ c: Vector<2, Scalar>) -> Bool {
         let (toB, toC) = (b - a, c - a)
-        func size(_ index: Ordinal, to other: Vector<2, Scalar>) -> Scalar { a[index].magnitude + other[index].magnitude }
+        func size(_ index: Finite.Ordinal<2>, to other: Vector<2, Scalar>) -> Scalar { a[index].magnitude + other[index].magnitude }
         let falling = size(0, to: b) * toC[1].magnitude + toB[0].magnitude * size(1, to: c)
         let rising = size(0, to: c) * toB[1].magnitude + toC[0].magnitude * size(1, to: b)
         return isRounding(toB[0] * toC[1] - toC[0] * toB[1], of: falling + rising)
