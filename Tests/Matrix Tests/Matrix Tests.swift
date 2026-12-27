@@ -48,7 +48,7 @@ extension `Matrix Tests` {
             let column: Finite.Ordinal<3> = 2
             #expect(matrix[1, 2] == 6)
             #expect(matrix[row, column] == matrix.rows[1][2])
-            matrix[row, .zero] = 40
+            matrix[row, 0] = 40
             #expect(matrix.rows[1][0] == 40)
         }
     }
