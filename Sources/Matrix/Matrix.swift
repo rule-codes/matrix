@@ -64,8 +64,8 @@ extension Matrix {
 
     @inlinable
     public subscript(row: Ordinal, column: Ordinal) -> Scalar {
-        get { rows[row][column] }
-        set { rows[row][column] = newValue }
+        get { rows[unchecked: row][unchecked: column] }
+        set { rows[unchecked: row][unchecked: column] = newValue }
     }
 
     @inlinable
