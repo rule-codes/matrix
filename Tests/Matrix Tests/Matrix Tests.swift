@@ -1,4 +1,5 @@
 import Matrix
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `Matrix Tests` {}
@@ -104,7 +105,7 @@ extension `Matrix Tests` {
             #expect(Matrix<1, 1, Int8>(rows: [[-127]]) - Matrix(rows: [[1]]) == Matrix(rows: [[-128]]))
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a sum or a difference past the numbers of the scalar stops, as it does for the scalar`() async {
             await #expect(processExitsWith: .failure) { _ = Matrix<1, 1, Int8>(rows: [[127]]) + Matrix(rows: [[1]]) }
             await #expect(processExitsWith: .failure) { _ = Matrix<1, 1, Int8>(rows: [[-128]]) - Matrix(rows: [[1]]) }

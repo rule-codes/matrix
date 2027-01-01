@@ -25,6 +25,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/scale", branch: "main"),
         .package(url: "https://github.com/rule-codes/shear", branch: "main"),
         .package(url: "https://github.com/rule-codes/vector", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -58,6 +59,7 @@ let package = Package(
                 .product(name: "Trigonometry", package: "trigonometry", condition: .when(traits: ["Rotation"])),
                 .product(name: "Scale", package: "scale", condition: .when(traits: ["Scale"])),
                 .product(name: "Shear", package: "shear", condition: .when(traits: ["Shear"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Matrix Tests"
         ),
